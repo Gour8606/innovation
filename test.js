@@ -135,7 +135,10 @@ const expectedGames = [
   'MandirBuilderGame',
   'PhalGintiGame',
   'ChhayaGame',
-  'SmritiGame'
+  'SmritiGame',
+  'AlagKaunGame',
+  'RangMilanGame',
+  'TaalSangatGame'
 ];
 
 expectedGames.forEach((gameClass) => {
@@ -203,6 +206,7 @@ try {
 // 5. Validate Procedural Audio Engine & Natural Sounds
 console.log('\n🔊 5. Verifying Procedural Audio Engine & Natural Sounds...');
 const audioCode = fs.readFileSync(path.join(__dirname, 'audio.js'), 'utf8');
+function cssCode514Early() { return fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8'); }
 function appCode514() { return fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8'); }
 assert(audioCode.includes('playYamunaStream()'), 'audio.js implements playYamunaStream() procedural river sound');
 assert(audioCode.includes('playKadambaBreeze()'), 'audio.js implements playKadambaBreeze() procedural wind sound');
@@ -291,7 +295,7 @@ assert(stylesCode.includes('.bhramari-bee-flight'), 'styles.css defines bhramari
 assert(appCode.includes('speakCurrentGameGuidance('), 'app.js implements speakCurrentGameGuidance() for instant audio instructions');
 assert(appCode.includes('initGameGuidance()'), 'app.js implements initGameGuidance() with bilingual instructions');
 assert(appCode.includes('openRewardsModal('), 'app.js implements openRewardsModal() for Lila Sticker Album');
-const allGames = ['bubbles', 'peekaboo', 'xylophone', 'aarti', 'shapes', 'sparkles', 'shringar', 'akshara', 'prakriti', 'dhyana', 'matki', 'bhuta', 'utsava', 'vadya', 'pattern', 'dinacharya', 'habitat', 'yoga', 'ritu', 'kolam', 'sanskara', 'mandir', 'ginti', 'chhaya', 'smriti'];
+const allGames = ['bubbles', 'peekaboo', 'xylophone', 'aarti', 'shapes', 'sparkles', 'shringar', 'akshara', 'prakriti', 'dhyana', 'matki', 'bhuta', 'utsava', 'vadya', 'pattern', 'dinacharya', 'habitat', 'yoga', 'ritu', 'kolam', 'sanskara', 'mandir', 'ginti', 'chhaya', 'smriti', 'alag', 'rang', 'taal'];
 allGames.forEach(g => {
   assert(appCode.includes(`${g}: {`), `app.js defines complete verbal guidance for game '${g}'`);
 });
@@ -721,6 +725,44 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   assert(!/scrollIntoView/.test(gamesCode), 'Games never scroll the whole page to reveal a control');
   assert(/this\.diwaliLit\[lightIdx\] = true/.test(gamesCode), 'Diwali: the lamp that is tapped is the one that lights');
 
+  // v5.15: three new games
+  const alag = new G.AlagKaunGame({});
+  let alagOk = true;
+  for (let run = 0; run < 200; run++) {
+    alag.buildRound().forEach((q, i) => {
+      const odd = q.tiles.filter((t) => t.odd);
+      const rest = q.tiles.filter((t) => !t.odd);
+      const inFamily = (item) => q.family.items.indexOf(item) !== -1;
+      if (q.tiles.length !== 4 || odd.length !== 1 || inFamily(odd[0].item) || !rest.every((t) => inFamily(t.item))) alagOk = false;
+      if (i < 2 && !(rest[0].item === rest[1].item && rest[1].item === rest[2].item)) alagOk = false;
+      if (i >= 2 && new Set(rest.map((t) => t.item)).size !== 3) alagOk = false;
+    });
+  }
+  assert(alagOk && alag.buildRound().length === alag.roundLength, 'Alag Kaun: every question has exactly one stranger among three that belong together');
+  const rang = new G.RangMilanGame({});
+  let rangOk = true;
+  for (let run = 0; run < 200; run++) {
+    const round = rang.buildRound();
+    if (new Set(round.map((q) => q.result)).size !== rang.roundLength) rangOk = false;
+    round.forEach((q) => {
+      const mix = rang.mixes.find((m) => m.result === q.result);
+      if (!mix || [q.a, q.b].sort().join() !== [mix.a, mix.b].sort().join()) rangOk = false;
+      if (q.choices.length !== 3 || new Set(q.choices).size !== 3 || q.choices.indexOf(q.result) === -1) rangOk = false;
+      if (!q.choices.every((id) => rang.colours[id] && rang.colours[id].name.hi && rang.colours[id].name.en)) rangOk = false;
+    });
+  }
+  assert(rangOk, 'Rang Milan: each mix offers its true result among three different named colours');
+  const taal = new G.TaalSangatGame({});
+  let taalOk = taal.levels.length >= 3 && taal.levels.every((n, i) => n >= 2 && (i === 0 || n >= taal.levels[i - 1]));
+  for (let run = 0; run < 200; run++) {
+    taal.levels.forEach((n) => {
+      const seq = taal.buildSequence(n);
+      if (seq.length !== n || !seq.every((id) => taal.pads.some((p) => p.id === id)) || seq.some((id, i) => i > 0 && id === seq[i - 1])) taalOk = false;
+    });
+  }
+  assert(taalOk, 'Taal Sangat: beats grow from short to long and never repeat a pad twice in a row');
+  assert(/games-sidebar,\s*\.games-sidebar\.collapsed \{[^}]*position: absolute/.test(cssCode514Early()), 'The games library opens over the stage on every screen size');
+
   // v5.14: modern platform features stay progressive
   const cssCode514 = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
   assert(/\.overlay-modal\.hidden \{\s*visibility: hidden;/.test(cssCode514), 'A closed dialog is hidden from the keyboard and screen readers');
@@ -729,7 +771,7 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   assert(fs.existsSync(path.join(__dirname, '.github', 'workflows', 'ci.yml')), 'CI workflow runs the checks on every push');
 
   // The eight rewritten games must cancel their timers when the child leaves
-  ['PatternMalaGame', 'DinacharyaGame', 'HabitatGame', 'BalaYogaGame', 'RituChakraGame', 'KolamSymmetryGame', 'SanskaraValuesGame', 'MandirBuilderGame', 'PhalGintiGame', 'ChhayaGame', 'SmritiGame'].forEach((name) => {
+  ['PatternMalaGame', 'DinacharyaGame', 'HabitatGame', 'BalaYogaGame', 'RituChakraGame', 'KolamSymmetryGame', 'SanskaraValuesGame', 'MandirBuilderGame', 'PhalGintiGame', 'ChhayaGame', 'SmritiGame', 'AlagKaunGame', 'RangMilanGame', 'TaalSangatGame'].forEach((name) => {
     const body = gamesCode.slice(gamesCode.indexOf('class ' + name + ' {'));
     const stopBody = body.slice(body.indexOf('  stop() {'), body.indexOf('  stop() {') + 120);
     assert(stopBody.includes('this.timers.clear()'), `${name}.stop() cancels its pending timers`);

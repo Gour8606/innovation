@@ -181,6 +181,24 @@ const ToddlerRewards = {
       icon: '🎴',
       title: { hi: 'स्मृति वीर', en: 'Memory Champion' },
       desc: { hi: 'सारी जोड़ियाँ याद रखकर ढूँढीं!', en: 'Remembered and found every pair!' }
+    },
+    {
+      id: 'alag_parkhi',
+      icon: '🔍',
+      title: { hi: 'पारखी नज़र', en: 'Sharp Eyes' },
+      desc: { hi: 'हर बार अलग वाला पहचाना!', en: 'Spotted the odd one out every time!' }
+    },
+    {
+      id: 'rang_jadugar',
+      icon: '🎨',
+      title: { hi: 'रंग जादूगर', en: 'Colour Wizard' },
+      desc: { hi: 'रंग मिलाकर नए रंग बनाए!', en: 'Mixed colours to make new ones!' }
+    },
+    {
+      id: 'taal_guru',
+      icon: '🥁',
+      title: { hi: 'ताल गुरु', en: 'Rhythm Star' },
+      desc: { hi: 'कान्हा की हर ताल दोहराई!', en: 'Played back every one of Kanha\'s beats!' }
     }
   ],
 
@@ -7991,6 +8009,658 @@ class SmritiGame {
   }
 }
 
+// ==========================================================================
+// 26. ALAG KAUN (Classification: which one does not belong?)
+// ==========================================================================
+class AlagKaunGame {
+  constructor(container) {
+    this.container = container;
+    this.timers = new GameTimers();
+    this.hints = new HintTracker();
+    this.roundLength = 6;
+    this.qIdx = 0;
+    this.solved = false;
+    this.round = [];
+    this.groups = [
+      { id: 'fruit', name: { hi: 'फल', en: 'fruits' }, items: [
+        { icon: '🥭', name: { hi: 'आम', en: 'mango' } },
+        { icon: '🍌', name: { hi: 'केला', en: 'banana' } },
+        { icon: '🍎', name: { hi: 'सेब', en: 'apple' } },
+        { icon: '🍇', name: { hi: 'अंगूर', en: 'grapes' } },
+        { icon: '🍊', name: { hi: 'संतरा', en: 'orange' } }
+      ] },
+      { id: 'animal', name: { hi: 'पशु', en: 'animals' }, items: [
+        { icon: '🐘', name: { hi: 'हाथी', en: 'elephant' } },
+        { icon: '🐄', name: { hi: 'गाय', en: 'cow' } },
+        { icon: '🐒', name: { hi: 'बन्दर', en: 'monkey' } },
+        { icon: '🐎', name: { hi: 'घोड़ा', en: 'horse' } },
+        { icon: '🦌', name: { hi: 'हिरण', en: 'deer' } }
+      ] },
+      { id: 'bird', name: { hi: 'पक्षी', en: 'birds' }, items: [
+        { icon: '🦚', name: { hi: 'मोर', en: 'peacock' } },
+        { icon: '🦜', name: { hi: 'तोता', en: 'parrot' } },
+        { icon: '🦢', name: { hi: 'हंस', en: 'swan' } },
+        { icon: '🦆', name: { hi: 'बत्तख', en: 'duck' } },
+        { icon: '🦉', name: { hi: 'उल्लू', en: 'owl' } }
+      ] },
+      { id: 'flower', name: { hi: 'फूल', en: 'flowers' }, items: [
+        { icon: '🌺', name: { hi: 'गुड़हल', en: 'hibiscus' } },
+        { icon: '🌻', name: { hi: 'सूरजमुखी', en: 'sunflower' } },
+        { icon: '🪷', name: { hi: 'कमल', en: 'lotus' } },
+        { icon: '🌷', name: { hi: 'ट्यूलिप', en: 'tulip' } },
+        { icon: '🌹', name: { hi: 'गुलाब', en: 'rose' } }
+      ] },
+      { id: 'sky', name: { hi: 'आकाश की चीज़ें', en: 'things in the sky' }, items: [
+        { icon: '☀️', name: { hi: 'सूरज', en: 'sun' } },
+        { icon: '🌙', name: { hi: 'चाँद', en: 'moon' } },
+        { icon: '⭐', name: { hi: 'तारा', en: 'star' } },
+        { icon: '☁️', name: { hi: 'बादल', en: 'cloud' } },
+        { icon: '🌈', name: { hi: 'इन्द्रधनुष', en: 'rainbow' } }
+      ] },
+      { id: 'ride', name: { hi: 'सवारियाँ', en: 'rides' }, items: [
+        { icon: '🚂', name: { hi: 'रेलगाड़ी', en: 'train' } },
+        { icon: '🚲', name: { hi: 'साइकिल', en: 'bicycle' } },
+        { icon: '⛵', name: { hi: 'नाव', en: 'boat' } },
+        { icon: '🚌', name: { hi: 'बस', en: 'bus' } },
+        { icon: '🚜', name: { hi: 'ट्रैक्टर', en: 'tractor' } }
+      ] }
+    ];
+  }
+
+  // The first two questions show three identical pictures and one stranger;
+  // after that the three belong to one family (fruits, birds...) and one does not.
+  buildRound() {
+    const round = [];
+    for (let i = 0; i < this.roundLength; i++) {
+      const pair = GamePlayKit.sample(this.groups, 2);
+      const family = pair[0];
+      const odd = GamePlayKit.sample(pair[1].items, 1)[0];
+      const kind = i < 2 ? 'same' : 'family';
+      const members = kind === 'same'
+        ? (function(one) { return [one, one, one]; })(GamePlayKit.sample(family.items, 1)[0])
+        : GamePlayKit.sample(family.items, 3);
+      const tiles = GamePlayKit.shuffle(members.map((item) => ({ item: item, odd: false })).concat([{ item: odd, odd: true }]));
+      round.push({ kind: kind, family: family, odd: odd, tiles: tiles });
+    }
+    return round;
+  }
+
+  current() {
+    return this.round[this.qIdx];
+  }
+
+  start() {
+    this.round = this.buildRound();
+    this.qIdx = 0;
+    this.solved = false;
+    this.hints.reset();
+    this.render();
+  }
+
+  stop() {
+    this.timers.clear();
+    this.container.innerHTML = '';
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    return { hi: 'इनमें से अलग कौन है?', en: 'Which one is different?' };
+  }
+
+  askQuestion() {
+    if (window.toddlerAudio) window.toddlerAudio.speak(this.openingPrompt());
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const headerTitle = lang === 'hi' ? '🔍 अलग कौन: जो सबसे अलग है उसे छुओ!' : '🔍 Alag Kaun: Tap the One That Is Different!';
+    const oddIdx = q.tiles.findIndex((t) => t.odd);
+
+    this.container.innerHTML = `
+      <div class="game-alag vedic-theme">
+        <div class="alag-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="alag-grid">
+          ${q.tiles.map((tile, idx) => `
+            <button class="alag-tile ${this.solved && tile.odd ? 'quiz-correct' : ''} ${this.solved && !tile.odd ? 'is-family' : ''} ${!this.solved && this.hints.shouldHint() && idx === oddIdx ? 'hint-glow' : ''}" data-idx="${idx}" aria-label="${tile.item.name[lang] || tile.item.name.en}">
+              <span class="alag-tile-icon">${tile.item.icon}</span>
+              <span class="alag-tile-name">${tile.item.name[lang] || tile.item.name.en}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="alag-tip">👆 ${lang === 'hi' ? 'तीन साथी हैं, एक अलग है' : 'Three go together, one does not'}</div>
+      </div>
+    `;
+    this.bindEvents();
+  }
+
+  choose(idx, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    const tile = q.tiles[idx];
+    if (!tile) return;
+    if (tile.odd) {
+      this.solved = true;
+      const isRoundEnd = this.qIdx === this.round.length - 1;
+      this.container.querySelectorAll('.alag-tile').forEach((b, i) => {
+        b.classList.remove('hint-glow');
+        if (!q.tiles[i].odd) b.classList.add('is-family');
+      });
+      if (btn) btn.classList.add('quiz-correct');
+      if (window.toddlerAudio) {
+        window.toddlerAudio.triggerHaptic('celebration');
+        window.toddlerAudio.playTempleBell(1046.5);
+        window.toddlerAudio.speak(q.kind === 'same'
+          ? { hi: 'हाँ! ' + q.odd.name.hi + ' अलग है! बाकी तीनों एक जैसे हैं!', en: 'Yes! The ' + q.odd.name.en + ' is different! The other three are the same!' }
+          : { hi: 'हाँ! ' + q.odd.name.hi + ' अलग है! बाकी सब ' + q.family.name.hi + ' हैं!', en: 'Yes! The ' + q.odd.name.en + ' is different! The others are all ' + q.family.name.en + '!' });
+      }
+      CelebrationPetalShower.shower();
+      if (isRoundEnd) {
+        GamePlayKit.finishRound(this.timers, 'alag_parkhi', { hi: 'शाबाश! आपकी नज़र बहुत तेज़ है!', en: 'Well done! You have very sharp eyes!' }, 3200);
+      }
+      this.timers.later(() => {
+        if (isRoundEnd) {
+          this.round = this.buildRound();
+          this.qIdx = 0;
+        } else {
+          this.qIdx++;
+        }
+        this.solved = false;
+        this.hints.reset();
+        this.render();
+        this.timers.later(() => this.askQuestion(), 250);
+      }, isRoundEnd ? 6800 : 3800);
+    } else {
+      if (btn) {
+        btn.classList.add('pattern-nudge');
+        this.timers.later(() => btn.classList.remove('pattern-nudge'), 500);
+      }
+      this.hints.miss();
+      if (this.hints.shouldHint()) {
+        const right = this.container.querySelector(`.alag-tile[data-idx="${q.tiles.findIndex((t) => t.odd)}"]`);
+        if (right) right.classList.add('hint-glow');
+      }
+      if (window.toddlerAudio) {
+        window.toddlerAudio.triggerHaptic('light');
+        window.toddlerAudio.speak({
+          hi: 'यह तो ' + tile.item.name.hi + ' है। फिर से देखो, अलग कौन है?',
+          en: 'That is a ' + tile.item.name.en + '. Look again, which one is different?'
+        });
+      }
+    }
+  }
+
+  bindEvents() {
+    this.container.querySelectorAll('.alag-tile').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.choose(parseInt(btn.dataset.idx, 10), btn);
+      });
+    });
+  }
+
+  handleAnyKey() {
+    const q = this.current();
+    if (!q || this.solved) return;
+    const idx = q.tiles.findIndex((t) => t.odd);
+    this.choose(idx, this.container.querySelector(`.alag-tile[data-idx="${idx}"]`));
+  }
+}
+
+// ==========================================================================
+// 27. RANG MILAN (Early science: two colours mix into a new one)
+// ==========================================================================
+class RangMilanGame {
+  constructor(container) {
+    this.container = container;
+    this.timers = new GameTimers();
+    this.hints = new HintTracker();
+    this.roundLength = 5;
+    this.qIdx = 0;
+    this.solved = false;
+    this.round = [];
+    this.colours = {
+      red: { hex: '#EF4444', name: { hi: 'लाल', en: 'red' } },
+      yellow: { hex: '#FACC15', name: { hi: 'पीला', en: 'yellow' } },
+      blue: { hex: '#2563EB', name: { hi: 'नीला', en: 'blue' } },
+      white: { hex: '#FFFFFF', name: { hi: 'सफ़ेद', en: 'white' } },
+      black: { hex: '#1F2937', name: { hi: 'काला', en: 'black' } },
+      orange: { hex: '#F97316', name: { hi: 'नारंगी', en: 'orange' } },
+      green: { hex: '#22C55E', name: { hi: 'हरा', en: 'green' } },
+      purple: { hex: '#8B5CF6', name: { hi: 'बैंगनी', en: 'purple' } },
+      pink: { hex: '#F9A8D4', name: { hi: 'गुलाबी', en: 'pink' } },
+      sky: { hex: '#7DD3FC', name: { hi: 'आसमानी', en: 'sky blue' } },
+      grey: { hex: '#9CA3AF', name: { hi: 'स्लेटी', en: 'grey' } }
+    };
+    this.mixes = [
+      { a: 'red', b: 'yellow', result: 'orange' },
+      { a: 'blue', b: 'yellow', result: 'green' },
+      { a: 'red', b: 'blue', result: 'purple' },
+      { a: 'red', b: 'white', result: 'pink' },
+      { a: 'blue', b: 'white', result: 'sky' },
+      { a: 'black', b: 'white', result: 'grey' }
+    ];
+  }
+
+  buildRound() {
+    const results = this.mixes.map((m) => m.result);
+    return GamePlayKit.sample(this.mixes, this.roundLength).map((mix) => {
+      // Sometimes the pots swap sides, so "yellow and red" is asked as well as "red and yellow"
+      const swap = Math.random() < 0.5;
+      const wrong = GamePlayKit.sample(results.filter((id) => id !== mix.result), 2);
+      return {
+        a: swap ? mix.b : mix.a,
+        b: swap ? mix.a : mix.b,
+        result: mix.result,
+        choices: GamePlayKit.shuffle([mix.result].concat(wrong))
+      };
+    });
+  }
+
+  current() {
+    return this.round[this.qIdx];
+  }
+
+  start() {
+    this.round = this.buildRound();
+    this.qIdx = 0;
+    this.solved = false;
+    this.hints.reset();
+    this.render();
+  }
+
+  stop() {
+    this.timers.clear();
+    this.container.innerHTML = '';
+  }
+
+  questionText() {
+    const q = this.current();
+    if (!q) return null;
+    const a = this.colours[q.a].name;
+    const b = this.colours[q.b].name;
+    return {
+      hi: a.hi + ' और ' + b.hi + ' मिलाएँ तो कौन सा रंग बनेगा?',
+      en: 'What colour do ' + a.en + ' and ' + b.en + ' make together?'
+    };
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    return this.questionText();
+  }
+
+  askQuestion() {
+    const text = this.questionText();
+    if (text && window.toddlerAudio) window.toddlerAudio.speak(text);
+  }
+
+  swatch(id, extraClass) {
+    const c = this.colours[id];
+    return `<span class="rang-blob ${extraClass || ''} ${id === 'white' ? 'is-white' : ''}" style="--rang: ${c.hex};"></span>`;
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const headerTitle = lang === 'hi' ? '🎨 रंग मिलन: दो रंग मिलकर कौन सा रंग बनेगा?' : '🎨 Rang Milan: What Do Two Colours Make?';
+    const nameOf = (id) => this.colours[id].name[lang] || this.colours[id].name.en;
+    const resultHex = this.colours[q.result].hex;
+
+    this.container.innerHTML = `
+      <div class="game-rang vedic-theme">
+        <div class="rang-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="rang-stage ${this.solved ? 'is-mixed' : ''}" style="--rang-a: ${this.colours[q.a].hex}; --rang-b: ${this.colours[q.b].hex}; --rang-result: ${resultHex};">
+          <button class="rang-source" data-colour="${q.a}">
+            ${this.swatch(q.a)}
+            <span class="rang-source-name">${nameOf(q.a)}</span>
+          </button>
+          <span class="rang-sign" aria-hidden="true">+</span>
+          <button class="rang-source" data-colour="${q.b}">
+            ${this.swatch(q.b)}
+            <span class="rang-source-name">${nameOf(q.b)}</span>
+          </button>
+          <span class="rang-sign" aria-hidden="true">=</span>
+          <div class="rang-pot" aria-hidden="true">
+            <span class="rang-pot-fill"></span>
+            <span class="rang-pot-mark">${this.solved ? '✨' : '❓'}</span>
+          </div>
+        </div>
+        <div class="rang-caption">${this.solved ? nameOf(q.result) : (lang === 'hi' ? '👇 सही रंग चुनो' : '👇 Pick the colour')}</div>
+        <div class="rang-choices">
+          ${q.choices.map((id) => `
+            <button class="rang-choice-btn ${this.solved && id === q.result ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && id === q.result ? 'hint-glow' : ''}" data-colour="${id}">
+              ${this.swatch(id, 'is-choice')}
+              <span class="rang-choice-name">${nameOf(id)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindEvents();
+  }
+
+  choose(id, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    if (id === q.result) {
+      this.solved = true;
+      const isRoundEnd = this.qIdx === this.round.length - 1;
+      const lang = GamePlayKit.lang();
+      this.container.querySelectorAll('.rang-choice-btn').forEach((b) => b.classList.remove('hint-glow'));
+      if (btn) btn.classList.add('quiz-correct');
+      const stage = this.container.querySelector('.rang-stage');
+      if (stage) stage.classList.add('is-mixed');
+      const mark = this.container.querySelector('.rang-pot-mark');
+      if (mark) mark.textContent = '✨';
+      const caption = this.container.querySelector('.rang-caption');
+      if (caption) caption.textContent = this.colours[q.result].name[lang] || this.colours[q.result].name.en;
+      if (window.toddlerAudio) {
+        window.toddlerAudio.triggerHaptic('celebration');
+        window.toddlerAudio.playWaterSplash();
+        window.toddlerAudio.speak({
+          hi: 'वाह! ' + this.colours[q.a].name.hi + ' और ' + this.colours[q.b].name.hi + ' मिलकर ' + this.colours[q.result].name.hi + ' बना!',
+          en: 'Wow! ' + this.colours[q.a].name.en + ' and ' + this.colours[q.b].name.en + ' make ' + this.colours[q.result].name.en + '!'
+        });
+      }
+      CelebrationPetalShower.shower();
+      if (isRoundEnd) {
+        GamePlayKit.finishRound(this.timers, 'rang_jadugar', { hi: 'शाबाश! आप रंगों के जादूगर हैं!', en: 'Well done! You are a colour wizard!' }, 3400);
+      }
+      this.timers.later(() => {
+        if (isRoundEnd) {
+          this.round = this.buildRound();
+          this.qIdx = 0;
+        } else {
+          this.qIdx++;
+        }
+        this.solved = false;
+        this.hints.reset();
+        this.render();
+        this.timers.later(() => this.askQuestion(), 250);
+      }, isRoundEnd ? 7000 : 4000);
+    } else {
+      if (btn) {
+        btn.classList.add('pattern-nudge');
+        this.timers.later(() => btn.classList.remove('pattern-nudge'), 500);
+      }
+      this.hints.miss();
+      if (this.hints.shouldHint()) {
+        const right = this.container.querySelector(`.rang-choice-btn[data-colour="${q.result}"]`);
+        if (right) right.classList.add('hint-glow');
+      }
+      if (window.toddlerAudio) {
+        window.toddlerAudio.triggerHaptic('light');
+        window.toddlerAudio.speak({
+          hi: 'यह ' + this.colours[id].name.hi + ' है। फिर से सोचो!',
+          en: 'That is ' + this.colours[id].name.en + '. Think again!'
+        });
+      }
+    }
+  }
+
+  bindEvents() {
+    this.container.querySelectorAll('.rang-choice-btn').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.choose(btn.dataset.colour, btn);
+      });
+    });
+    // Tapping a pot of colour just names it: free exploration, never a wrong answer
+    this.container.querySelectorAll('.rang-source').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const c = this.colours[btn.dataset.colour];
+        btn.classList.add('rang-bounce');
+        this.timers.later(() => btn.classList.remove('rang-bounce'), 450);
+        if (window.toddlerAudio && c) {
+          window.toddlerAudio.triggerHaptic('light');
+          window.toddlerAudio.playJalTarang(659.25);
+          if (!this.solved) window.toddlerAudio.speak(c.name);
+        }
+      });
+    });
+  }
+
+  handleAnyKey() {
+    const q = this.current();
+    if (!q || this.solved) return;
+    this.choose(q.result, this.container.querySelector(`.rang-choice-btn[data-colour="${q.result}"]`));
+  }
+}
+
+// ==========================================================================
+// 28. TAAL SANGAT (Auditory memory: listen to the beat, then play it back)
+// ==========================================================================
+class TaalSangatGame {
+  constructor(container) {
+    this.container = container;
+    this.timers = new GameTimers();
+    this.hints = new HintTracker();
+    // How many beats to remember at each step of a round
+    this.levels = [2, 3, 3, 4];
+    this.level = 0;
+    this.sequence = [];
+    this.inputIdx = 0;
+    this.phase = 'wait'; // wait -> listen -> play -> done
+    this.beatMs = 720;
+    this.pads = [
+      { id: 'mridang', icon: '🥁', name: { hi: 'मृदंग', en: 'Mridang' }, color: '#F97316' },
+      { id: 'ghanti', icon: '🔔', name: { hi: 'घंटी', en: 'Bell' }, color: '#EAB308' },
+      { id: 'bansuri', icon: '🪈', name: { hi: 'बांसुरी', en: 'Flute' }, color: '#22C55E' },
+      { id: 'manjira', icon: '🎶', name: { hi: 'मंजीरा', en: 'Manjira' }, color: '#3B82F6' }
+    ];
+  }
+
+  buildSequence(length) {
+    const seq = [];
+    while (seq.length < length) {
+      const pick = this.pads[Math.floor(Math.random() * this.pads.length)].id;
+      // No pad twice in a row: each beat is then clearly a new sound
+      if (seq.length && seq[seq.length - 1] === pick) continue;
+      seq.push(pick);
+    }
+    return seq;
+  }
+
+  start() {
+    this.level = 0;
+    this.sequence = this.buildSequence(this.levels[0]);
+    this.inputIdx = 0;
+    this.phase = 'wait';
+    this.hints.reset();
+    this.render();
+    // The first beat waits for the spoken "how to play" to finish
+    this.timers.later(() => this.playDemo(), 6500);
+  }
+
+  stop() {
+    this.timers.clear();
+    this.container.innerHTML = '';
+  }
+
+  playPadSound(id) {
+    if (!window.toddlerAudio) return;
+    if (id === 'mridang') window.toddlerAudio.playMridangaDha();
+    else if (id === 'ghanti') window.toddlerAudio.playTempleBell(880);
+    else if (id === 'bansuri') window.toddlerAudio.playBansuri(523.25);
+    else window.toddlerAudio.playManjira();
+  }
+
+  flashPad(id) {
+    const pad = this.container.querySelector(`.taal-pad[data-pad="${id}"]`);
+    if (!pad) return;
+    pad.classList.remove('is-lit');
+    void pad.offsetWidth;
+    pad.classList.add('is-lit');
+    this.timers.later(() => pad.classList.remove('is-lit'), 420);
+  }
+
+  statusText() {
+    const lang = GamePlayKit.lang();
+    if (this.phase === 'listen') return lang === 'hi' ? '👂 ध्यान से सुनो...' : '👂 Listen carefully...';
+    if (this.phase === 'play') return lang === 'hi' ? '🖐️ अब तुम बजाओ!' : '🖐️ Now you play it!';
+    if (this.phase === 'done') return lang === 'hi' ? '🌟 वाह! बिल्कुल सही ताल!' : '🌟 Wow! The very same beat!';
+    return lang === 'hi' ? '🎵 कान्हा ताल बजाने वाले हैं...' : '🎵 Kanha is about to play a beat...';
+  }
+
+  updateStatus() {
+    const status = this.container.querySelector('#taal-status');
+    if (status) status.textContent = this.statusText();
+    const stage = this.container.querySelector('.game-taal');
+    if (stage) stage.dataset.phase = this.phase;
+    const beads = this.container.querySelectorAll('.taal-bead');
+    beads.forEach((bead, i) => bead.classList.toggle('is-done', this.phase === 'done' || (this.phase === 'play' && i < this.inputIdx)));
+    this.container.querySelectorAll('.taal-pad').forEach((pad) => {
+      const isNext = this.phase === 'play' && this.hints.shouldHint() && pad.dataset.pad === this.sequence[this.inputIdx];
+      pad.classList.toggle('hint-glow', isNext);
+    });
+  }
+
+  // Kanha plays the beat: each pad lights up as it sounds, then it is the child's turn
+  playDemo() {
+    this.timers.clear();
+    this.container.querySelectorAll('.taal-pad.is-lit').forEach((pad) => pad.classList.remove('is-lit'));
+    this.phase = 'listen';
+    this.inputIdx = 0;
+    this.updateStatus();
+    this.sequence.forEach((id, i) => {
+      this.timers.later(() => {
+        this.flashPad(id);
+        this.playPadSound(id);
+      }, 500 + i * this.beatMs);
+    });
+    this.timers.later(() => {
+      this.phase = 'play';
+      this.updateStatus();
+      if (window.toddlerAudio) window.toddlerAudio.speak({ hi: 'अब तुम बजाओ!', en: 'Now you play it!' });
+    }, 500 + this.sequence.length * this.beatMs + 200);
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const headerTitle = lang === 'hi' ? '🥁 ताल संगत: सुनो, फिर वैसी ही ताल बजाओ!' : '🥁 Taal Sangat: Listen, Then Play the Same Beat!';
+
+    this.container.innerHTML = `
+      <div class="game-taal vedic-theme" data-phase="${this.phase}">
+        <div class="taal-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.phase === 'done' ? this.level + 1 : this.level, this.levels.length)}
+        </div>
+        <div class="taal-status-card">
+          <div class="taal-kanha" aria-hidden="true">${(typeof VedicAssets !== 'undefined' && VedicAssets.balaKrishna) ? VedicAssets.balaKrishna : '👶'}</div>
+          <div class="taal-status-text">
+            <div class="taal-status" id="taal-status" aria-live="polite">${this.statusText()}</div>
+            <div class="taal-beads" aria-hidden="true">
+              ${this.sequence.map((id, i) => `<span class="taal-bead ${this.phase === 'done' || (this.phase === 'play' && i < this.inputIdx) ? 'is-done' : ''}"></span>`).join('')}
+            </div>
+          </div>
+          <button class="taal-replay-btn" id="taal-replay-btn">🔁 ${lang === 'hi' ? 'फिर सुनो' : 'Hear Again'}</button>
+        </div>
+        <div class="taal-pads">
+          ${this.pads.map((pad) => `
+            <button class="taal-pad" data-pad="${pad.id}" style="--pad: ${pad.color};" aria-label="${pad.name[lang] || pad.name.en}">
+              <span class="taal-pad-icon">${pad.icon}</span>
+              <span class="taal-pad-name">${pad.name[lang] || pad.name.en}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindEvents();
+    this.updateStatus();
+  }
+
+  tapPad(id) {
+    this.flashPad(id);
+    this.playPadSound(id);
+    if (window.toddlerAudio) window.toddlerAudio.triggerHaptic('light');
+    // Outside the child's turn the pads are simply instruments to enjoy
+    if (this.phase !== 'play') return;
+
+    if (id === this.sequence[this.inputIdx]) {
+      this.inputIdx++;
+      if (this.inputIdx < this.sequence.length) {
+        this.updateStatus();
+        return;
+      }
+      this.phase = 'done';
+      this.hints.reset();
+      this.updateStatus();
+      const isRoundEnd = this.level === this.levels.length - 1;
+      const dots = this.container.querySelector('.round-progress');
+      if (dots) dots.outerHTML = GamePlayKit.progressDots(this.level + 1, this.levels.length);
+      if (window.toddlerAudio) window.toddlerAudio.triggerHaptic('celebration');
+      CelebrationPetalShower.shower();
+      if (isRoundEnd) {
+        GamePlayKit.finishRound(this.timers, 'taal_guru', { hi: 'अद्भुत! आपने हर ताल याद रखी!', en: 'Amazing! You remembered every beat!' }, 900);
+      } else {
+        this.timers.later(() => {
+          if (window.toddlerAudio) window.toddlerAudio.speak({ hi: 'शाबाश! अब थोड़ी लम्बी ताल!', en: 'Bravo! Now a slightly longer beat!' });
+        }, 600);
+      }
+      this.timers.later(() => {
+        this.level = isRoundEnd ? 0 : this.level + 1;
+        this.sequence = this.buildSequence(this.levels[this.level]);
+        this.inputIdx = 0;
+        this.phase = 'wait';
+        this.render();
+        this.timers.later(() => this.playDemo(), 700);
+      }, isRoundEnd ? 5600 : 3200);
+    } else {
+      // A wrong beat is never "wrong": Kanha simply plays it again
+      this.hints.miss();
+      this.phase = 'wait';
+      this.inputIdx = 0;
+      this.updateStatus();
+      if (window.toddlerAudio) window.toddlerAudio.speak({ hi: 'कोई बात नहीं! फिर से सुनो।', en: 'No worries! Listen once more.' });
+      this.timers.later(() => this.playDemo(), 1900);
+    }
+  }
+
+  bindEvents() {
+    this.container.querySelectorAll('.taal-pad').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.tapPad(btn.dataset.pad);
+      });
+    });
+    const replay = this.container.querySelector('#taal-replay-btn');
+    if (replay) {
+      replay.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (this.phase === 'done') return;
+        this.playDemo();
+      });
+    }
+  }
+
+  // A language switch redraws the pads; the beat being shown starts over
+  onLanguageChange() {
+    const wasBusy = this.phase === 'listen' || this.phase === 'wait';
+    if (wasBusy) this.timers.clear();
+    this.render();
+    if (wasBusy) this.timers.later(() => this.playDemo(), 900);
+  }
+
+  handleAnyKey() {
+    if (this.phase === 'play') {
+      this.tapPad(this.sequence[this.inputIdx]);
+    } else if (this.phase !== 'done') {
+      // Keys before the child's turn just play an instrument
+      const pad = this.pads[Math.floor(Math.random() * this.pads.length)];
+      this.flashPad(pad.id);
+      this.playPadSound(pad.id);
+    }
+  }
+}
+
 // Global Exports
 if (typeof window !== 'undefined') {
   window.BubbleGame = BubbleGame;
@@ -8018,6 +8688,9 @@ if (typeof window !== 'undefined') {
   window.PhalGintiGame = PhalGintiGame;
   window.ChhayaGame = ChhayaGame;
   window.SmritiGame = SmritiGame;
+  window.AlagKaunGame = AlagKaunGame;
+  window.RangMilanGame = RangMilanGame;
+  window.TaalSangatGame = TaalSangatGame;
   window.CelebrationPetalShower = CelebrationPetalShower;
 }
 
@@ -8048,6 +8721,9 @@ if (typeof module !== 'undefined' && module.exports) {
     PhalGintiGame,
     ChhayaGame,
     SmritiGame,
+    AlagKaunGame,
+    RangMilanGame,
+    TaalSangatGame,
     CelebrationPetalShower,
     ToddlerPersistence,
     ToddlerRewards,

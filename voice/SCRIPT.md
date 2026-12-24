@@ -171,6 +171,27 @@ named as shown, then run `npm run voice-pack`. A tick means the recording is pre
 - [ ] `voice/en/chhaya.mp3`  
   Chhaya Khel! Look closely at the dark shadow and pick the friend it belongs to!
 
+## 🔍 Alag Kaun (`alag`)
+
+- [ ] `voice/hi/alag.mp3`  
+  अलग कौन! चार चित्रों में तीन साथी हैं और एक अलग है। जो अलग है उसे छुओ!
+- [ ] `voice/en/alag.mp3`  
+  Alag Kaun! Three of the four pictures go together and one does not. Tap the one that is different!
+
+## 🎨 Rang Milan (`rang`)
+
+- [ ] `voice/hi/rang.mp3`  
+  रंग मिलन! दो रंग आपस में मिलकर नया रंग बनाते हैं। सोचो और सही रंग चुनो!
+- [ ] `voice/en/rang.mp3`  
+  Rang Milan! Two colours mix to make a new one. Think, then pick the colour they make!
+
+## 🥁 Taal Sangat (`taal`)
+
+- [ ] `voice/hi/taal.mp3`  
+  ताल संगत! पहले ध्यान से सुनो कि कान्हा कौन से वाद्य बजाते हैं, फिर वही ताल उसी क्रम में बजाओ!
+- [ ] `voice/en/taal.mp3`  
+  Taal Sangat! First listen to the instruments Kanha plays, then play the same beat in the same order!
+
 ## 🎴 Smriti Jodi (`smriti`)
 
 - [ ] `voice/hi/smriti.mp3`  

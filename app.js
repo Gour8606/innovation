@@ -47,6 +47,9 @@ const GAME_CATALOG = [
   { key: 'mandir', icon: '🛕', name: { hi: 'मन्दिर शिल्प', en: 'Mandir Builder' }, sub: { hi: 'आकार जोड़कर मन्दिर बनाओ', en: 'Froebel Shapes & Architecture' }, hint: { hi: 'आकार जोड़कर मन्दिर बनाओ! 🛕', en: 'Stack shapes to build the temple! 🛕' } },
   { key: 'ginti', icon: '🥭', name: { hi: 'फल गिनती', en: 'Phal Ginti' }, sub: { hi: 'फल गिनो, अंक चुनो (१-९)', en: 'Count Fruits & Pick the Number' }, hint: { hi: 'हर फल को छूकर गिनो! 🥭', en: 'Tap each fruit to count! 🥭' } },
   { key: 'chhaya', icon: '🌗', name: { hi: 'छाया खेल', en: 'Chhaya Khel' }, sub: { hi: 'यह किसकी छाया है?', en: 'Whose Shadow Is This?' }, hint: { hi: 'छाया का आकार देखो और मित्र चुनो! 🌗', en: 'Look at the shadow and pick the friend! 🌗' } },
+  { key: 'alag', icon: '🔍', name: { hi: 'अलग कौन', en: 'Alag Kaun' }, sub: { hi: 'जो अलग है उसे पहचानो', en: 'Spot the Odd One Out' }, hint: { hi: 'जो सबसे अलग है उसे छुओ! 🔍', en: 'Tap the one that is different! 🔍' } },
+  { key: 'rang', icon: '🎨', name: { hi: 'रंग मिलन', en: 'Rang Milan' }, sub: { hi: 'दो रंग मिलाकर नया रंग', en: 'Mix Two Colours Into One' }, hint: { hi: 'बताओ, कौन सा रंग बनेगा? 🎨', en: 'Which colour will they make? 🎨' } },
+  { key: 'taal', icon: '🥁', name: { hi: 'ताल संगत', en: 'Taal Sangat' }, sub: { hi: 'सुनो और वैसी ही ताल बजाओ', en: 'Listen & Repeat the Beat' }, hint: { hi: 'कान्हा की ताल दोहराओ! 🥁', en: "Play back Kanha's beat! 🥁" } },
   { key: 'smriti', icon: '🎴', name: { hi: 'स्मृति जोड़ी', en: 'Smriti Jodi' }, sub: { hi: 'एक जैसे पत्तों की जोड़ी', en: 'Memory Matching Pairs' }, hint: { hi: 'दो पत्ते पलटो और जोड़ी ढूँढो! 🎴', en: 'Turn two cards and find the pair! 🎴' } }
 ];
 
@@ -190,7 +193,10 @@ class ToddlerApp {
       mandir: MandirBuilderGame,
       ginti: PhalGintiGame,
       chhaya: ChhayaGame,
-      smriti: SmritiGame
+      smriti: SmritiGame,
+      alag: AlagKaunGame,
+      rang: RangMilanGame,
+      taal: TaalSangatGame
     };
 
     // Commercial Memory Object Pools (Zero runtime GC stutter)
@@ -1017,7 +1023,9 @@ class ToddlerApp {
       }
 
       if (e.key === 'Escape') {
-        this.closeTopDismissibleModal();
+        if (!this.closeTopDismissibleModal() && this.sidebar && this.sidebar.classList.contains('open')) {
+          this.closeSidebar();
+        }
         return;
       }
 
@@ -1204,8 +1212,8 @@ class ToddlerApp {
 
     this.updateActiveGamePill();
 
-    // Auto-close sidebar drawer on screens < 1024px for full immersion
-    if (window.innerWidth < 1024) {
+    // The library is a panel over the stage on every screen size: picking a game puts it away
+    if (this.sidebar && this.sidebar.classList.contains('open')) {
       this.closeSidebar();
     }
 
@@ -1494,6 +1502,18 @@ class ToddlerApp {
       smriti: {
         hi: "स्मृति जोड़ी! दो पत्ते पलटो। याद रखो कौन कहाँ छिपा है और एक जैसे दो पत्तों की जोड़ी ढूँढो!",
         en: "Smriti Jodi! Turn over two cards. Remember where each one hides and find the two that match!"
+      },
+      alag: {
+        hi: "अलग कौन! चार चित्रों में तीन साथी हैं और एक अलग है। जो अलग है उसे छुओ!",
+        en: "Alag Kaun! Three of the four pictures go together and one does not. Tap the one that is different!"
+      },
+      rang: {
+        hi: "रंग मिलन! दो रंग आपस में मिलकर नया रंग बनाते हैं। सोचो और सही रंग चुनो!",
+        en: "Rang Milan! Two colours mix to make a new one. Think, then pick the colour they make!"
+      },
+      taal: {
+        hi: "ताल संगत! पहले ध्यान से सुनो कि कान्हा कौन से वाद्य बजाते हैं, फिर वही ताल उसी क्रम में बजाओ!",
+        en: "Taal Sangat! First listen to the instruments Kanha plays, then play the same beat in the same order!"
       }
     };
   }

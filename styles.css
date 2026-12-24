@@ -6803,3 +6803,534 @@ p {
   line-height: 1.6;
   text-align: center;
 }
+
+/* ==========================================================================
+   RELEASE 5.15 — THREE NEW GAMES
+   ========================================================================== */
+.game-alag, .game-rang, .game-taal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 18px 16px 36px;
+  min-height: 100%;
+}
+.alag-header h2, .rang-header h2, .taal-header h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #78350F;
+  background: rgba(255, 251, 235, 0.92);
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 3px solid #FDE68A;
+  text-align: center;
+}
+
+/* 26. Alag Kaun */
+.game-alag { background: linear-gradient(180deg, #F0FDFA 0%, #FFFBEB 100%); }
+.alag-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: min(100%, 420px);
+}
+.alag-tile {
+  aspect-ratio: 1 / 1;
+  min-height: 120px;
+  border-radius: 30px;
+  background: #FFFFFF;
+  border: 5px solid #14B8A6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: 0 8px 20px rgba(13, 148, 136, 0.16);
+  transition: transform 0.2s ease, opacity 0.3s ease;
+}
+.alag-tile:active { transform: scale(0.95); }
+.alag-tile-icon { font-size: clamp(3rem, 14vw, 4.6rem); line-height: 1.1; }
+.alag-tile-name { font-size: 1rem; font-weight: 800; color: #134E4A; text-align: center; }
+.alag-tile.is-family { opacity: 0.55; transform: scale(0.94); }
+.alag-tile.quiz-correct { transform: scale(1.06); }
+.alag-tip, .rang-caption {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #92400E;
+  text-align: center;
+}
+
+/* 27. Rang Milan */
+.game-rang { background: linear-gradient(180deg, #FDF2F8 0%, #FFFBEB 60%, #EFF6FF 100%); }
+.rang-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 22px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 4px solid #F9A8D4;
+  border-radius: 36px;
+  box-shadow: 0 10px 26px rgba(219, 39, 119, 0.12);
+  max-width: 100%;
+}
+.rang-source {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 4px;
+  font-family: inherit;
+  min-width: 64px;
+}
+.rang-source-name, .rang-choice-name { font-size: 1rem; font-weight: 800; color: #1E293B; text-align: center; }
+.rang-blob {
+  display: block;
+  width: 76px;
+  height: 76px;
+  /* An uneven radius reads as a splash of paint rather than a ball */
+  border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0) 42%), var(--rang, #CCC);
+  box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.14), 0 5px 12px rgba(0, 0, 0, 0.14);
+}
+.rang-blob.is-white { border: 3px solid #CBD5E1; }
+.rang-bounce .rang-blob { animation: rang-bounce 0.45s ease; }
+@keyframes rang-bounce {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.18) rotate(-6deg); }
+}
+.rang-sign { font-size: 2.2rem; font-weight: 900; color: #BE185D; }
+.rang-pot {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 22px 22px 46px 46px;
+  border: 5px solid #92400E;
+  background: #FEF3C7;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.rang-pot-fill {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 0;
+  background: linear-gradient(90deg, var(--rang-a), var(--rang-b));
+  transition: height 0.7s ease, background 0.6s ease 0.5s;
+}
+.rang-stage.is-mixed .rang-pot-fill {
+  height: 100%;
+  background: var(--rang-result);
+}
+.rang-pot-mark { position: relative; font-size: 2.2rem; }
+.rang-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+.rang-choice-btn {
+  width: 132px;
+  padding: 14px 10px;
+  border-radius: 26px;
+  background: #FFFFFF;
+  border: 5px solid #F472B6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease;
+}
+.rang-choice-btn:active { transform: scale(0.95); }
+
+/* 28. Taal Sangat */
+.game-taal { background: linear-gradient(180deg, #EEF2FF 0%, #FFFBEB 100%); }
+.taal-status-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 4px solid #A5B4FC;
+  border-radius: 30px;
+  box-shadow: 0 10px 26px rgba(79, 70, 229, 0.12);
+  width: min(100%, 520px);
+}
+.taal-kanha { width: 76px; height: 76px; flex-shrink: 0; }
+.taal-kanha svg { width: 100%; height: 100%; }
+.game-taal[data-phase="listen"] .taal-kanha { animation: taal-nod 0.72s ease-in-out infinite; }
+@keyframes taal-nod {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg) translateY(-3px); }
+}
+.taal-status-text { flex: 1; min-width: 0; }
+.taal-status { font-size: 1.1rem; font-weight: 800; color: #3730A3; }
+.taal-beads { display: flex; gap: 8px; margin-top: 8px; }
+.taal-bead {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid #A5B4FC;
+  background: #FFFFFF;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.taal-bead.is-done { background: #F59E0B; border-color: #D97706; transform: scale(1.15); }
+.taal-replay-btn {
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 3px solid #A5B4FC;
+  background: #EEF2FF;
+  color: #3730A3;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.taal-pads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: min(100%, 420px);
+}
+.taal-pad {
+  min-height: 124px;
+  border-radius: 32px;
+  border: 5px solid var(--pad);
+  background: #FFFFFF;
+  background: color-mix(in srgb, var(--pad) 14%, #FFFFFF);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: 0 8px 0 var(--pad), 0 14px 22px rgba(0, 0, 0, 0.12);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+.taal-pad-icon { font-size: 3.2rem; line-height: 1.1; }
+.taal-pad-name { font-size: 1.05rem; font-weight: 800; color: #1E293B; }
+.taal-pad.is-lit,
+.taal-pad:active {
+  transform: translateY(6px) scale(1.03);
+  background: var(--pad);
+  box-shadow: 0 2px 0 var(--pad), 0 0 0 8px rgba(255, 255, 255, 0.9), 0 0 28px 10px var(--pad);
+}
+.taal-pad.is-lit .taal-pad-name { color: #FFFFFF; }
+/* While Kanha plays, the pads rest a little so the lit one stands out */
+.game-taal[data-phase="listen"] .taal-pad:not(.is-lit) { opacity: 0.6; }
+
+@media (min-width: 900px) and (min-height: 620px) {
+  .alag-grid, .taal-pads { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 760px); }
+}
+@media (max-width: 600px) {
+  .alag-header h2, .rang-header h2, .taal-header h2 { font-size: 1.05rem; padding: 8px 14px; }
+  .game-alag, .game-rang, .game-taal { gap: 12px; padding: 12px 12px 28px; }
+  .alag-grid, .taal-pads { gap: 12px; width: min(100%, 320px); }
+  .rang-stage { gap: 4px; padding: 12px 10px; border-radius: 28px; }
+  .rang-blob { width: 54px; height: 54px; }
+  .rang-pot { width: 68px; height: 68px; }
+  .rang-sign { font-size: 1.5rem; }
+  .rang-source { min-width: 0; }
+  .rang-source-name { font-size: 0.85rem; }
+  .rang-choices { gap: 10px; flex-wrap: nowrap; }
+  .rang-choice-btn { width: 100px; padding: 10px 6px; }
+  .rang-choice-name { font-size: 0.9rem; }
+  .taal-status-card { gap: 8px; padding: 8px 10px; }
+  .taal-kanha { width: 54px; height: 54px; }
+  .taal-status { font-size: 0.95rem; }
+  .taal-replay-btn { padding: 6px 10px; font-size: 0.82rem; }
+  .taal-pad { min-height: 104px; }
+  .taal-pad-icon { font-size: 2.6rem; }
+}
+/* Short screens (a phone held sideways): the four tiles or pads sit in one row */
+@media (max-height: 520px) {
+  .alag-grid, .taal-pads { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 640px); gap: 10px; }
+  .alag-tile { min-height: 96px; border-radius: 22px; }
+  .alag-tile-icon { font-size: 2.6rem; }
+  .taal-pad { min-height: 92px; }
+  .alag-tip { display: none; }
+}
+
+/* ==========================================================================
+   RELEASE 5.15 — PICTURE LIBRARY
+   The games list becomes a panel of big, colourful picture tiles that a child
+   can choose from without reading. It opens over the stage on every screen
+   size, so the game underneath always keeps the full width.
+   ========================================================================== */
+.games-sidebar,
+.games-sidebar.collapsed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(720px, 94vw);
+  max-width: none;
+  margin-right: 0;
+  transform: translateX(-105%);
+  visibility: hidden;
+  background: linear-gradient(180deg, #FFFBEB 0%, #FFF7ED 45%, #FDF2F8 100%);
+  border-right: none;
+  border-radius: 0 32px 32px 0;
+  box-shadow: 10px 0 40px rgba(120, 53, 15, 0.28);
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0s linear 0.32s;
+}
+.games-sidebar.open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0s linear 0s;
+}
+.sidebar-backdrop {
+  background: rgba(69, 26, 3, 0.42);
+}
+
+.sidebar-header {
+  padding: 14px 18px 10px;
+  background: transparent;
+  border-bottom: none;
+}
+.sidebar-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #78350F;
+  gap: 10px;
+}
+.sidebar-title-icon { font-size: 1.7rem; }
+.sidebar-close-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid #FDE68A;
+  color: #92400E;
+  font-size: 1.05rem;
+  box-shadow: 0 2px 6px rgba(120, 53, 15, 0.12);
+}
+
+/* Daily Journey: one friendly banner across the top of the library */
+.journey-hero-card {
+  margin: 0 16px 10px;
+  padding: 12px 16px;
+  border-radius: 24px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "badge start" "desc start";
+  column-gap: 14px;
+  align-items: center;
+  background: linear-gradient(120deg, #FEF3C7 0%, #FDE68A 55%, #FDBA74 100%);
+  border: 2px solid #FCD34D;
+  box-shadow: 0 6px 16px rgba(217, 119, 6, 0.18);
+}
+.journey-card-badge { grid-area: badge; font-size: 0.9rem; }
+.journey-card-desc { grid-area: desc; margin: 2px 0 0; font-size: 0.78rem; }
+.journey-card-start-btn {
+  grid-area: start;
+  width: auto;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.age-filter-bar {
+  margin: 0 16px 8px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 2px solid #FDE68A;
+}
+.age-filter-pill {
+  min-height: 40px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #92400E;
+}
+.age-filter-pill.active {
+  background: linear-gradient(135deg, #F59E0B, #EA580C);
+  color: #FFFFFF;
+  box-shadow: 0 3px 8px rgba(234, 88, 12, 0.3);
+}
+
+/* The grid of tiles */
+.sidebar-game-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  align-content: start;
+  gap: 12px;
+  padding: 4px 16px 28px;
+}
+.sidebar-category-header {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding: 6px 4px 0;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  text-transform: none;
+  color: #9A3412;
+  gap: 8px;
+}
+.sidebar-category-header .cat-dot { font-size: 1.15rem; }
+.sidebar-category-header::after {
+  content: '';
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #FCD34D, rgba(252, 211, 77, 0));
+}
+
+.tab-btn {
+  --tile: #F59E0B;
+  --tile-soft: #FEF3C7;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 128px;
+  padding: 12px 6px 10px;
+  text-align: center;
+  border-radius: 26px;
+  border: 3px solid var(--tile);
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--tile-soft) 100%);
+  box-shadow: 0 6px 0 var(--tile), 0 12px 18px rgba(0, 0, 0, 0.1);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+/* Six hues in rotation give each tile its own colour (buttons only: headers are not counted) */
+.tab-btn:nth-of-type(6n + 1) { --tile: #F59E0B; --tile-soft: #FEF3C7; }
+.tab-btn:nth-of-type(6n + 2) { --tile: #EC4899; --tile-soft: #FCE7F3; }
+.tab-btn:nth-of-type(6n + 3) { --tile: #14B8A6; --tile-soft: #CCFBF1; }
+.tab-btn:nth-of-type(6n + 4) { --tile: #6366F1; --tile-soft: #E0E7FF; }
+.tab-btn:nth-of-type(6n + 5) { --tile: #22C55E; --tile-soft: #DCFCE7; }
+.tab-btn:nth-of-type(6n + 6) { --tile: #F97316; --tile-soft: #FFEDD5; }
+.tab-btn:hover {
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--tile-soft) 100%);
+  border-color: var(--tile);
+  transform: translateY(-3px);
+}
+.tab-btn:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--tile), 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.tab-icon,
+.tab-btn.active .tab-icon {
+  width: 64px;
+  height: 64px;
+  font-size: 2.3rem;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid var(--tile);
+  box-shadow: inset 0 -4px 0 var(--tile-soft);
+}
+.tab-info { flex: 0 0 auto; align-items: center; width: 100%; }
+.tab-text {
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #1E293B;
+  text-wrap: balance;
+}
+/* The subtitle is for grown-ups; it stays in the tooltip and out of the picture grid */
+.tab-sub { display: none; }
+.tab-age-pill {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 1px 6px;
+  font-size: 0.6rem;
+  background: #FFFFFF;
+  border: 1.5px solid var(--tile);
+  color: #334155;
+}
+/* The game being played: a bright ring and a "now playing" mark */
+.tab-btn.active {
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--tile-soft) 100%);
+  border-color: var(--tile);
+  outline: 4px solid #FBBF24;
+  outline-offset: 3px;
+}
+.tab-btn.active::before {
+  content: '▶';
+  left: 6px;
+  top: 6px;
+  bottom: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  color: #FFFFFF;
+  background: #EA580C;
+}
+
+@media (max-width: 480px) {
+  .sidebar-game-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 4px 12px 24px; }
+  .tab-btn { min-height: 116px; border-radius: 22px; padding: 10px 4px 8px; }
+  .tab-icon, .tab-btn.active .tab-icon { width: 54px; height: 54px; font-size: 1.95rem; }
+  .tab-text { font-size: 0.8rem; }
+  .journey-hero-card { margin: 0 12px 8px; grid-template-columns: 1fr; grid-template-areas: "badge" "start"; row-gap: 8px; }
+  .journey-card-desc { display: none; }
+  .age-filter-bar { margin: 0 12px 6px; }
+}
+/* A phone held sideways: keep the chrome short so the tiles get the height */
+@media (max-height: 520px) {
+  .sidebar-header { padding: 6px 14px 4px; }
+  .journey-hero-card { padding: 6px 12px; margin-bottom: 6px; }
+  .journey-card-desc { display: none; }
+  .age-filter-pill { min-height: 32px; }
+  .tab-btn { min-height: 104px; }
+  .tab-icon, .tab-btn.active .tab-icon { width: 48px; height: 48px; font-size: 1.7rem; }
+}
+
+/* New games on short screens: fit without scrolling where possible */
+@media (max-height: 520px) {
+  .game-alag, .game-rang, .game-taal { gap: 8px; padding: 8px 12px 16px; }
+  .alag-header h2, .rang-header h2, .taal-header h2 { font-size: 1rem; padding: 5px 14px; border-width: 2px; }
+  .rang-stage { padding: 8px 16px; border-radius: 24px; }
+  .rang-blob { width: 46px; height: 46px; }
+  .rang-pot { width: 58px; height: 58px; border-width: 4px; }
+  .rang-source-name, .rang-choice-name { font-size: 0.82rem; }
+  .rang-caption { font-size: 0.9rem; }
+  .rang-choice-btn { width: 110px; padding: 6px; flex-direction: row; justify-content: center; border-width: 4px; }
+  .taal-status-card { padding: 4px 14px; border-width: 3px; }
+  .taal-kanha { width: 44px; height: 44px; }
+  .taal-beads { margin-top: 4px; }
+  .taal-pad { min-height: 78px; border-radius: 24px; }
+  .taal-pad-icon { font-size: 2.1rem; }
+  .taal-pad-name { font-size: 0.9rem; }
+}
+
+/* The whole library scrolls as one page (title stays pinned), so the banner and
+   filter never squeeze the tiles into a small window on phones */
+.games-sidebar,
+.games-sidebar.collapsed {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--amber-400) transparent;
+}
+.sidebar-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, #FFFBEB 70%, rgba(255, 251, 235, 0));
+}
+.sidebar-game-list {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+@media (min-width: 700px) and (min-height: 521px) {
+  .sidebar-game-list { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 14px; }
+  .tab-btn { min-height: 140px; }
+  .tab-icon, .tab-btn.active .tab-icon { width: 72px; height: 72px; font-size: 2.6rem; }
+  .tab-text { font-size: 0.95rem; }
+}
