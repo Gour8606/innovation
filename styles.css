@@ -8109,3 +8109,243 @@ p {
 @media (min-width: 1600px) and (min-height: 900px) {
   .game-indriya, .game-sawari, .game-mausam { zoom: 1.5; }
 }
+
+/* ==========================================================================
+   RELEASE 5.21 — A PHONE HELD SIDEWAYS
+   On a landscape phone the picture sat on top and the answers fell below the
+   screen. The picture now goes on the left and the answers on the right.
+   ========================================================================== */
+@media (max-height: 520px) and (min-width: 560px) {
+  .game-habitat, .game-yoga, .game-ritu, .game-sanskara, .game-mandir, .game-chhaya, .game-ginti, .game-kolam {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    align-content: center;
+    gap: 6px 16px;
+    padding: 6px 14px 8px;
+    min-height: 100%;
+  }
+  .habitat-header, .yoga-header, .ritu-header, .sanskara-header, .mandir-header, .chhaya-header,
+  .ginti-header, .kolam-header, .pattern-header, .dinacharya-header, .smriti-header, .match-banner {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0;
+  }
+  .habitat-header h2, .yoga-header h2, .ritu-header h2, .sanskara-header h2, .mandir-header h2, .chhaya-header h2,
+  .ginti-header h2, .kolam-header h2, .pattern-header h2, .dinacharya-header h2, .smriti-header h2, .match-banner h2 {
+    font-size: 0.95rem;
+    padding: 4px 14px;
+    border-width: 2px;
+    margin: 0;
+  }
+  /* left side: the picture, kept within the height there is */
+  .habitat-creature-card { padding: 8px 26px; border-radius: 24px; }
+  .yoga-pose-stage, .ritu-showcase-card, .sanskara-story-card { padding: 8px 14px; border-radius: 22px; width: 100%; font-size: 0.9rem; }
+  .yoga-pose-stage h3, .ritu-showcase-card h3 { font-size: 1.05rem; margin: 2px 0; }
+  .yoga-pose-stage p, .ritu-showcase-card p, .sanskara-story-card p { font-size: 0.85rem; margin: 2px 0; }
+  .mandir-stage { min-height: 0; height: 100%; max-height: 240px; min-width: 0; width: 100%; padding: 6px 14px; border-radius: 22px; }
+  .chhaya-stage { max-height: 230px; }
+  /* right side: the answers */
+  .habitat-baskets-row, .sanskara-choices-row, .chhaya-choices, .ginti-choices { flex-wrap: wrap; gap: 8px; }
+  .habitat-basket-btn { width: 30%; min-width: 0; padding: 10px 4px; font-size: 0.8rem; border-width: 4px; }
+  .sanskara-choice-btn { width: 46%; min-width: 0; padding: 10px 6px; font-size: 0.85rem; }
+  .yoga-pills-row, .ritu-wheel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+  .yoga-pill-btn, .ritu-btn { padding: 6px 6px; font-size: 0.78rem; border-radius: 16px; }
+  .mandir-tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+  .mandir-piece-btn { min-width: 0; padding: 6px 4px; border-radius: 14px; }
+  .mandir-piece-icon { font-size: 1.9rem; }
+  .mandir-piece-label { font-size: 0.68rem; line-height: 1.1; text-align: center; }
+  /* Phal Ginti: plate on the left, the tip and numbers on the right */
+  .ginti-plate { grid-row: 2 / span 2; width: 100%; min-height: 0; }
+  .ginti-tip { align-self: end; font-size: 0.85rem; margin: 0; }
+  .ginti-choices { align-self: start; }
+  /* Divya Kolam: board on the left, stamps on the right */
+  .kolam-grid-board { grid-column: 1; grid-row: 2; width: min(100%, 232px); }
+  .kolam-stamp-bar { grid-column: 2; grid-row: 2; }
+  /* games that stay top-to-bottom, with everything a little smaller */
+  .game-pattern, .game-dinacharya, .game-smriti, .game-shape-match { gap: 6px; padding: 6px 14px 8px; justify-content: center; }
+  .pattern-mala-strand { padding-block: 6px; }
+  .dinacharya-timeline { gap: 6px; }
+  .dinacharya-tray { flex-wrap: nowrap; gap: 6px; padding: 6px; margin-top: 0; }
+  .dinacharya-timeline .dinacharya-card, .dinacharya-tray .dinacharya-card { width: 100px; min-height: 0; padding: 4px; }
+  .dinacharya-card .dinacharya-icon { font-size: 1.7rem; }
+  .dinacharya-card .dinacharya-title { font-size: 0.72rem; line-height: 1.1; }
+  .smriti-grid { gap: 8px; }
+  .target-slot, .shape-card { height: 104px; width: 120px; }
+  .slot-ghost-emoji { font-size: 2.2rem; }
+  .shape-visual-icon { font-size: 2.6rem; }
+  .shape-targets-row, .shape-pieces-row { gap: 12px; }
+  /* stage-and-tray games: stage on the left, tray on the right */
+  .game-stage-wrapper { flex-direction: row; align-items: center; gap: 14px; padding-inline: 12px; }
+  .game-stage-wrapper > * { flex: 1 1 0; min-width: 0; margin: 0; }
+  .game-shringar { flex-direction: row; flex-wrap: wrap; }
+  .game-shringar .shringar-header { flex: 0 0 100%; }
+  .game-shringar .shringar-stage, .game-shringar .shringar-tray { flex: 1 1 0; min-width: 0; }
+}
+@media (max-height: 520px) and (min-width: 560px) {
+  .kolam-grid-board { grid-template-columns: repeat(5, 36px); gap: 5px; padding: 8px; border-radius: 18px; width: auto; }
+  .kolam-cell { font-size: 1.2rem; }
+  .smriti-grid, .smriti-grid[data-cards="4"], .smriti-grid[data-cards="6"] { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(470px, 92%); gap: 10px; }
+  .smriti-grid[data-cards="4"] { width: min(440px, 88%); }
+  .smriti-grid[data-cards="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(640px, 96%); }
+  .smriti-card { border-radius: 16px; border-width: 4px; }
+  .smriti-card-face { font-size: 2.2rem; }
+  .game-shringar.vedic-theme { flex-direction: row; flex-wrap: wrap; align-content: flex-start; overflow-y: auto; }
+  .game-shringar .shringar-stage { height: calc(100% - 48px); }
+  .game-shringar .shringar-tray { align-self: center; border-radius: 22px; }
+  .utsava-card { padding-block: 8px; }
+  .utsava-hero-visual-wrap { transform: scale(0.8); margin-block: -10px; }
+}
+@media (max-height: 520px) and (min-width: 560px) {
+  .kolam-cell { width: 36px; height: 36px; min-width: 0; min-height: 0; border-radius: 10px; }
+  .game-root[data-game="prakriti"] .game-stage-wrapper { align-items: flex-start; }
+  /* Dhyana keeps its stage on top: Kanha, the two breathing modes and the lotus in one compact row */
+  .game-root[data-game="dhyana"] .game-stage-wrapper { flex-direction: column; gap: 6px; }
+  .game-root[data-game="dhyana"] .game-stage-wrapper > * { flex: 0 0 auto; }
+  .dhyana-stage-center { gap: 12px; }
+  .dhyana-avatar-wrap { flex-direction: row; gap: 10px; padding: 6px 14px; min-width: 0; border-radius: 22px; }
+  .dhyana-krishna-svg { width: 76px; height: 76px; }
+  .breathing-lotus-visual { transform: scale(0.7); margin-block: -20px; }
+  .navarasa-tray-zone { padding-block: 6px; }
+}
+
+/* ==========================================================================
+   RELEASE 5.21 — THREE MORE GAMES (colours, shapes, number order)
+   ========================================================================== */
+.game-rangkhoj, .game-aakar, .game-ank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 18px 16px 36px;
+  min-height: 100%;
+}
+.rangkhoj-header h2, .aakar-header h2, .ank-header h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #78350F;
+  background: rgba(255, 251, 235, 0.94);
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 3px solid #FDE68A;
+  text-align: center;
+}
+.game-root[data-game="rangkhoj"],
+.game-root[data-game="aakar"],
+.game-root[data-game="ank"] {
+  background:
+    radial-gradient(circle at 9% 14%, var(--scene-glow) 0, var(--scene-glow) 46px, transparent 47px),
+    radial-gradient(circle at 91% 22%, var(--scene-glow) 0, var(--scene-glow) 30px, transparent 31px),
+    radial-gradient(circle at 82% 84%, var(--scene-glow) 0, var(--scene-glow) 62px, transparent 63px),
+    radial-gradient(circle at 14% 88%, var(--scene-glow) 0, var(--scene-glow) 24px, transparent 25px),
+    radial-gradient(ellipse at 50% 115%, var(--scene-b) 0, transparent 62%),
+    linear-gradient(165deg, var(--scene-a) 0%, var(--scene-b) 100%);
+}
+.game-root[data-game="rangkhoj"] { --scene-a: #FFF7ED; --scene-b: #E9D5FF; }
+.game-root[data-game="aakar"]    { --scene-a: #ECFEFF; --scene-b: #FED7AA; }
+.game-root[data-game="ank"]      { --scene-a: #DCFCE7; --scene-b: #BFDBFE; }
+
+/* 38. Rang Khoj: a glossy blob of the colour in question */
+.rangkhoj-swatch {
+  width: 104px;
+  height: 104px;
+  border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85) 0, rgba(255, 255, 255, 0) 34%), var(--card);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.12), inset 0 -10px 16px rgba(0, 0, 0, 0.14);
+}
+
+/* 39. Aakar Khoj: the shape itself, drawn large */
+.aakar-stage { --card: #EA580C; }
+.aakar-shape { width: 104px; height: 104px; background: linear-gradient(160deg, #FB923C, #EA580C); filter: drop-shadow(0 6px 0 rgba(124, 45, 18, 0.25)); }
+.aakar-shape-circle { border-radius: 50%; }
+.aakar-shape-square { border-radius: 10px; }
+.aakar-shape-triangle { clip-path: polygon(50% 4%, 98% 96%, 2% 96%); }
+.aakar-shape-star { clip-path: polygon(50% 2%, 61% 36%, 98% 36%, 68% 58%, 79% 94%, 50% 72%, 21% 94%, 32% 58%, 2% 36%, 39% 36%); }
+.quiz-pick-btn.aakar-pick { border-color: #EA580C; }
+
+/* 40. Agla Ank: a little train whose last coach is waiting for its number */
+.ank-train {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 14px 18px 20px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 30px;
+  border-bottom: 8px solid #94A3B8;
+  box-shadow: 0 10px 24px rgba(30, 64, 175, 0.14);
+  max-width: 100%;
+}
+.ank-engine { font-size: 3.6rem; line-height: 1; transform: scaleX(-1); order: 9; }
+.ank-coach {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #60A5FA, #2563EB);
+  color: #FFFFFF;
+  font-size: 2.4rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 -6px 0 rgba(30, 58, 138, 0.35);
+}
+/* two wheels under each coach */
+.ank-coach::before, .ank-coach::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1E293B;
+  border: 3px solid #CBD5E1;
+}
+.ank-coach::before { left: 10px; }
+.ank-coach::after { right: 10px; }
+.ank-coach-next { background: #FFFFFF; color: #DC2626; border: 4px dashed #F59E0B; box-shadow: none; animation: ank-wait 1.2s ease-in-out infinite; }
+.ank-train.is-solved .ank-coach-next { background: linear-gradient(180deg, #34D399, #059669); color: #FFFFFF; border: none; animation: none; box-shadow: inset 0 -6px 0 rgba(6, 78, 59, 0.35); }
+.ank-train.is-solved { animation: ank-chug 0.5s ease-in-out 3; }
+@keyframes ank-wait { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ank-chug { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
+.quiz-pick-btn.ank-pick { border-color: #2563EB; }
+.ank-pick-digit { font-size: 3.2rem; font-weight: 900; line-height: 1.1; color: #1D4ED8; }
+
+@media (max-width: 600px) {
+  .rangkhoj-header h2, .aakar-header h2, .ank-header h2 { font-size: 1.05rem; padding: 8px 14px; }
+  .game-rangkhoj, .game-aakar, .game-ank { gap: 12px; padding: 12px 12px 28px; }
+  .rangkhoj-swatch, .aakar-shape { width: 84px; height: 84px; }
+  .ank-train { padding: 10px 10px 16px; gap: 4px; }
+  .ank-coach { width: 56px; height: 56px; font-size: 1.9rem; border-radius: 12px; }
+  .ank-engine { font-size: 2.8rem; }
+  .ank-pick-digit { font-size: 2.6rem; }
+}
+@media (max-height: 520px) {
+  .game-rangkhoj, .game-aakar, .game-ank { gap: 6px; padding: 6px 12px 12px; }
+  .rangkhoj-header h2, .aakar-header h2, .ank-header h2 { font-size: 1rem; padding: 5px 14px; border-width: 2px; }
+  .rangkhoj-swatch, .aakar-shape { width: 54px; height: 54px; }
+  .ank-train { padding: 8px 14px 14px; border-radius: 22px; }
+  .ank-coach { width: 54px; height: 54px; font-size: 1.8rem; }
+  .ank-engine { font-size: 2.6rem; }
+  .ank-pick-digit { font-size: 2.2rem; }
+}
+@media (min-width: 1100px) and (min-height: 700px) {
+  .game-rangkhoj, .game-aakar, .game-ank { zoom: 1.22; }
+}
+@media (min-width: 1600px) and (min-height: 900px) {
+  .game-rangkhoj, .game-aakar, .game-ank { zoom: 1.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ank-coach-next, .ank-train.is-solved { animation: none; }
+}
+@media (max-height: 520px) and (min-width: 560px) {
+  /* Kolam dots stay large enough for a small finger */
+  .kolam-grid-board { grid-template-columns: repeat(5, 44px); gap: 4px; padding: 6px; }
+  .kolam-cell { width: 44px; height: 44px; }
+}

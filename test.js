@@ -147,7 +147,10 @@ const expectedGames = [
   'SahayakGame',
   'IndriyaGame',
   'SawariGame',
-  'MausamGame'
+  'MausamGame',
+  'RangKhojGame',
+  'AakarKhojGame',
+  'AglaAnkGame'
 ];
 
 expectedGames.forEach((gameClass) => {
@@ -304,7 +307,7 @@ assert(stylesCode.includes('.bhramari-bee-flight'), 'styles.css defines bhramari
 assert(appCode.includes('speakCurrentGameGuidance('), 'app.js implements speakCurrentGameGuidance() for instant audio instructions');
 assert(appCode.includes('initGameGuidance()'), 'app.js implements initGameGuidance() with bilingual instructions');
 assert(appCode.includes('openRewardsModal('), 'app.js implements openRewardsModal() for Lila Sticker Album');
-const allGames = ['bubbles', 'peekaboo', 'xylophone', 'aarti', 'shapes', 'sparkles', 'shringar', 'akshara', 'prakriti', 'dhyana', 'matki', 'bhuta', 'utsava', 'vadya', 'pattern', 'dinacharya', 'habitat', 'yoga', 'ritu', 'kolam', 'sanskara', 'mandir', 'ginti', 'chhaya', 'smriti', 'alag', 'rang', 'taal', 'bhojan', 'tulna', 'aadha', 'awaaz', 'bhaav', 'sahayak', 'indriya', 'sawari', 'mausam'];
+const allGames = ['bubbles', 'peekaboo', 'xylophone', 'aarti', 'shapes', 'sparkles', 'shringar', 'akshara', 'prakriti', 'dhyana', 'matki', 'bhuta', 'utsava', 'vadya', 'pattern', 'dinacharya', 'habitat', 'yoga', 'ritu', 'kolam', 'sanskara', 'mandir', 'ginti', 'chhaya', 'smriti', 'alag', 'rang', 'taal', 'bhojan', 'tulna', 'aadha', 'awaaz', 'bhaav', 'sahayak', 'indriya', 'sawari', 'mausam', 'rangkhoj', 'aakar', 'ank'];
 allGames.forEach(g => {
   assert(appCode.includes(`${g}: {`), `app.js defines complete verbal guidance for game '${g}'`);
 });
@@ -798,6 +801,7 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   assert(new Set(sahayak.helpers.map((h) => h.tool.id)).size === sahayak.helpers.length, 'Hamare Sahayak: no two helpers share a tool');
 
   // v5.20: senses, rides and weather
+  const css520 = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
   const indriya = new G.IndriyaGame({});
   const sawari = new G.SawariGame({});
   const mausam = new G.MausamGame({});
@@ -824,8 +828,36 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   }
   assert(quiz520, 'Panch Indriya, Sawari and Mausam ka Saathi: rounds are balanced and every question has one right answer');
   assert(indriya.things.every((t) => indriya.senses[t.sense]) && sawari.rides.every((r) => sawari.placeOf(r)), 'Every thing names a known sense and every ride a known place');
-  const css520 = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
   assert(css520.includes('.game-stage-wrapper { justify-content: safe center; }'), 'A stage taller than the screen keeps its top in reach');
+
+  // v5.21: colours, shapes and number order
+  const rangkhoj = new G.RangKhojGame({});
+  const aakar = new G.AakarKhojGame({});
+  const ank = new G.AglaAnkGame({});
+  let quiz521 = true;
+  for (let run = 0; run < 300; run++) {
+    rangkhoj.round = rangkhoj.buildRound();
+    if (new Set(rangkhoj.round.map((q) => q.colour.id)).size !== 6) quiz521 = false;
+    aakar.round = aakar.buildRound();
+    if (new Set(aakar.round.map((q) => q.shape.id)).size !== 4) quiz521 = false;
+    [rangkhoj, aakar].forEach((game) => {
+      game.round.forEach((q, i) => {
+        game.qIdx = i;
+        const ids = q.choices.map((c) => c.id);
+        if (ids.length !== 3 || new Set(ids).size !== 3 || ids.indexOf(game.rightPick()) === -1) quiz521 = false;
+      });
+    });
+    ank.round = ank.buildRound();
+    if (ank.round.length !== 6 || new Set(ank.round.map((q) => q.answer)).size !== 6) quiz521 = false;
+    ank.round.forEach((q, i) => {
+      ank.qIdx = i;
+      if (q.shown.length !== 3 || q.shown[0] < 1 || q.shown[2] !== q.answer - 1 || q.shown[1] !== q.answer - 2 || q.answer > 10) quiz521 = false;
+      if (q.choices.length !== 3 || new Set(q.choices).size !== 3 || q.choices.indexOf(q.answer) === -1 || q.choices.some((n) => n < 1 || n > 10)) quiz521 = false;
+      if (ank.rightPick() !== String(q.answer) || (i < 3 && q.answer > 6)) quiz521 = false;
+    });
+  }
+  assert(quiz521, 'Rang Khoj, Aakar Khoj and Agla Ank: rounds are balanced and every question has one right answer');
+  assert(css520.includes('RELEASE 5.21') && css520.includes('@media (max-height: 520px) and (min-width: 560px)'), 'A phone held sideways gets a side-by-side layout');
 
   // v5.16: in fullscreen nothing a child presses reaches the browser
   const guard = appCode.slice(appCode.indexOf('  bindFullscreenGuard() {'), appCode.indexOf('  armHistoryTrap() {'));

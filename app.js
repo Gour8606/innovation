@@ -59,6 +59,9 @@ const GAME_CATALOG = [
   { key: 'indriya', icon: '🖐️', name: { hi: 'पंच इन्द्रिय', en: 'Panch Indriya' }, sub: { hi: 'देखो, सुनो, सूँघो, चखो, छुओ', en: 'The Five Senses' }, hint: { hi: 'सही इन्द्रिय चुनो! 🖐️', en: 'Pick the right sense! 🖐️' } },
   { key: 'sawari', icon: '🚗', name: { hi: 'सवारी', en: 'Sawari' }, sub: { hi: 'सड़क, पानी या आसमान?', en: 'Road, Water or Sky?' }, hint: { hi: 'सवारी कहाँ चलती है? 🚗', en: 'Where does the ride go? 🚗' } },
   { key: 'mausam', icon: '🌦️', name: { hi: 'मौसम का साथी', en: 'Mausam ka Saathi' }, sub: { hi: 'अब हमें क्या चाहिए?', en: 'What Do We Need Now?' }, hint: { hi: 'मौसम के लिए सही चीज़ चुनो! 🌦️', en: 'Pick what the weather needs! 🌦️' } },
+  { key: 'rangkhoj', icon: '🎨', name: { hi: 'रंग खोज', en: 'Rang Khoj' }, sub: { hi: 'इस रंग की चीज़ ढूँढो', en: 'Find the Colour' }, hint: { hi: 'इस रंग की चीज़ चुनो! 🎨', en: 'Pick the thing of this colour! 🎨' } },
+  { key: 'aakar', icon: '🔷', name: { hi: 'आकार खोज', en: 'Aakar Khoj' }, sub: { hi: 'इस आकार की चीज़ ढूँढो', en: 'Find the Shape' }, hint: { hi: 'इस आकार की चीज़ चुनो! 🔷', en: 'Pick the thing of this shape! 🔷' } },
+  { key: 'ank', icon: '🔢', name: { hi: 'अगला अंक', en: 'Agla Ank' }, sub: { hi: 'इसके बाद क्या आएगा?', en: 'Which Number Comes Next?' }, hint: { hi: 'अगला अंक चुनो! 🔢', en: 'Pick the next number! 🔢' } },
   { key: 'smriti', icon: '🎴', name: { hi: 'स्मृति जोड़ी', en: 'Smriti Jodi' }, sub: { hi: 'एक जैसे पत्तों की जोड़ी', en: 'Memory Matching Pairs' }, hint: { hi: 'दो पत्ते पलटो और जोड़ी ढूँढो! 🎴', en: 'Turn two cards and find the pair! 🎴' } }
 ];
 
@@ -214,7 +217,10 @@ class ToddlerApp {
       sahayak: SahayakGame,
       indriya: IndriyaGame,
       sawari: SawariGame,
-      mausam: MausamGame
+      mausam: MausamGame,
+      rangkhoj: RangKhojGame,
+      aakar: AakarKhojGame,
+      ank: AglaAnkGame
     };
 
     // Commercial Memory Object Pools (Zero runtime GC stutter)
@@ -1570,6 +1576,18 @@ class ToddlerApp {
       mausam: {
         hi: "मौसम का साथी! देखो मौसम कैसा है, और वह चीज़ चुनो जो अभी हमारे काम आएगी!",
         en: "Mausam ka Saathi! See what the weather is like, and pick the thing that will help us now!"
+      },
+      rangkhoj: {
+        hi: "रंग खोज! ऊपर एक रंग दिख रहा है। नीचे से उसी रंग की चीज़ ढूँढो!",
+        en: "Rang Khoj! A colour is showing above. Find the thing of that same colour below!"
+      },
+      aakar: {
+        hi: "आकार खोज! ऊपर एक आकार दिख रहा है। नीचे से उसी आकार की चीज़ ढूँढो!",
+        en: "Aakar Khoj! A shape is showing above. Find the thing of that same shape below!"
+      },
+      ank: {
+        hi: "अगला अंक! रेलगाड़ी के डिब्बों पर अंक लिखे हैं। गिनो और बताओ आखिरी डिब्बे पर कौन सा अंक आएगा!",
+        en: "Agla Ank! The train coaches have numbers on them. Count along and tell which number goes on the last coach!"
       }
     };
   }

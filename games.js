@@ -253,6 +253,24 @@ const ToddlerRewards = {
       icon: '🌦️',
       title: { hi: 'मौसम साथी', en: 'Weather Buddy' },
       desc: { hi: 'हर मौसम के लिए सही चीज़ चुनी!', en: 'Picked the right thing for every weather!' }
+    },
+    {
+      id: 'rang_khoji',
+      icon: '🎨',
+      title: { hi: 'रंग खोजी', en: 'Colour Finder' },
+      desc: { hi: 'हर रंग की चीज़ ढूँढ ली!', en: 'Found a thing of every colour!' }
+    },
+    {
+      id: 'aakar_khoji',
+      icon: '🔷',
+      title: { hi: 'आकार खोजी', en: 'Shape Finder' },
+      desc: { hi: 'हर आकार की चीज़ ढूँढ ली!', en: 'Found a thing of every shape!' }
+    },
+    {
+      id: 'ank_gyani',
+      icon: '🔢',
+      title: { hi: 'अंक ज्ञानी', en: 'Number Star' },
+      desc: { hi: 'हर बार अगला अंक बताया!', en: 'Named the next number every time!' }
     }
   ],
 
@@ -9735,6 +9753,291 @@ class MausamGame extends RoundQuizGame {
   }
 }
 
+// ==========================================================================
+// 38. RANG KHOJ (Colour recognition: which thing is this colour?)
+// ==========================================================================
+class RangKhojGame extends RoundQuizGame {
+  constructor(container) {
+    super(container, 6, 'rang_khoji', { hi: 'शाबाश! आप सारे रंग पहचानते हैं!', en: 'Well done! You know all the colours!' });
+    this.colours = [
+      { id: 'red', hex: '#EF4444', name: { hi: 'लाल', en: 'red' }, things: [{ icon: '🍎', name: { hi: 'सेब', en: 'apple' } }, { icon: '🍓', name: { hi: 'स्ट्रॉबेरी', en: 'strawberry' } }, { icon: '🌹', name: { hi: 'गुलाब', en: 'rose' } }] },
+      { id: 'yellow', hex: '#FACC15', name: { hi: 'पीला', en: 'yellow' }, things: [{ icon: '🍌', name: { hi: 'केला', en: 'banana' } }, { icon: '🌻', name: { hi: 'सूरजमुखी', en: 'sunflower' } }, { icon: '🍋', name: { hi: 'नींबू', en: 'lemon' } }] },
+      { id: 'green', hex: '#22C55E', name: { hi: 'हरा', en: 'green' }, things: [{ icon: '🐸', name: { hi: 'मेंढक', en: 'frog' } }, { icon: '🥒', name: { hi: 'खीरा', en: 'cucumber' } }, { icon: '🍀', name: { hi: 'पत्ता', en: 'leaf' } }] },
+      { id: 'blue', hex: '#3B82F6', name: { hi: 'नीला', en: 'blue' }, things: [{ icon: '🐳', name: { hi: 'व्हेल', en: 'whale' } }, { icon: '🧢', name: { hi: 'टोपी', en: 'cap' } }, { icon: '💧', name: { hi: 'बूँद', en: 'water drop' } }] },
+      { id: 'orange', hex: '#F97316', name: { hi: 'नारंगी', en: 'orange' }, things: [{ icon: '🥕', name: { hi: 'गाजर', en: 'carrot' } }, { icon: '🍊', name: { hi: 'संतरा', en: 'orange fruit' } }, { icon: '🎃', name: { hi: 'कद्दू', en: 'pumpkin' } }] },
+      { id: 'purple', hex: '#A855F7', name: { hi: 'बैंगनी', en: 'purple' }, things: [{ icon: '🍇', name: { hi: 'अंगूर', en: 'grapes' } }, { icon: '🍆', name: { hi: 'बैंगन', en: 'brinjal' } }, { icon: '💜', name: { hi: 'दिल', en: 'heart' } }] }
+    ];
+  }
+
+  // Each colour once per round; the two wrong choices are things of two other colours
+  buildRound() {
+    return GamePlayKit.shuffle(this.colours).slice(0, this.roundLength).map((colour) => {
+      const right = GamePlayKit.sample(colour.things, 1)[0];
+      const wrong = GamePlayKit.sample(this.colours.filter((c) => c.id !== colour.id), 2).map((c) => {
+        return { id: c.id, thing: GamePlayKit.sample(c.things, 1)[0] };
+      });
+      return { colour: colour, right: right, choices: GamePlayKit.shuffle([{ id: colour.id, thing: right }].concat(wrong)) };
+    });
+  }
+
+  rightPick() {
+    return this.current().colour.id;
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    const q = this.current();
+    if (!q) return null;
+    return { hi: q.colour.name.hi + ' रंग की चीज़ कौन सी है?', en: 'Which thing is ' + q.colour.name.en + '?' };
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const headerTitle = lang === 'hi' ? '🎨 रंग खोज: इस रंग की चीज़ ढूँढो!' : '🎨 Rang Khoj: Find the Thing of This Colour!';
+    this.container.innerHTML = `
+      <div class="game-rangkhoj vedic-theme">
+        <div class="rangkhoj-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="scene-card rangkhoj-stage ${this.solved ? 'is-solved' : ''}" style="--card: ${q.colour.hex}">
+          <div class="scene-card-row" aria-hidden="true">
+            <span class="rangkhoj-swatch"></span>
+            <span class="scene-card-slot">${this.solved ? q.right.icon : '❓'}</span>
+          </div>
+          <div class="scene-card-caption">${GamePlayKit.capitalise(q.colour.name[lang] || q.colour.name.en)}</div>
+        </div>
+        <div class="quiz-pick-row">
+          ${q.choices.map((c) => `
+            <button class="quiz-pick-btn ${this.solved && c.id === q.colour.id ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && c.id === q.colour.id ? 'hint-glow' : ''}" data-pick="${c.id}">
+              <span class="quiz-pick-icon">${c.thing.icon}</span>
+              <span class="quiz-pick-name">${GamePlayKit.capitalise(c.thing.name[lang] || c.thing.name.en)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindPicks();
+  }
+
+  choose(colourId, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    if (colourId === q.colour.id) {
+      const slot = this.container.querySelector('.scene-card-slot');
+      if (slot) slot.textContent = q.right.icon;
+      const stage = this.container.querySelector('.scene-card');
+      if (stage) stage.classList.add('is-solved');
+      if (window.toddlerAudio) window.toddlerAudio.playJalTarang(880);
+      this.answeredRight(btn, {
+        hi: 'हाँ! ' + q.right.name.hi + ' ' + q.colour.name.hi + ' रंग का है!',
+        en: 'Yes! The ' + q.right.name.en + ' is ' + q.colour.name.en + '!'
+      });
+    } else {
+      this.answeredWrong(btn, {
+        hi: 'यह नहीं! ऊपर का रंग देखो। ' + q.colour.name.hi + ' कौन सा है?',
+        en: 'Not that one! Look at the colour above. Which one is ' + q.colour.name.en + '?'
+      }, `.quiz-pick-btn[data-pick="${q.colour.id}"]`);
+    }
+  }
+}
+
+// ==========================================================================
+// 39. AAKAR KHOJ (Shapes in the world: which thing has this shape?)
+// ==========================================================================
+class AakarKhojGame extends RoundQuizGame {
+  constructor(container) {
+    super(container, 6, 'aakar_khoji', { hi: 'शाबाश! आप हर आकार पहचानते हैं!', en: 'Well done! You know every shape!' });
+    this.shapes = [
+      { id: 'circle', name: { hi: 'गोल', en: 'round' }, things: [{ icon: '⚽', name: { hi: 'गेंद', en: 'ball' } }, { icon: '🍪', name: { hi: 'बिस्कुट', en: 'biscuit' } }, { icon: '🌕', name: { hi: 'चाँद', en: 'moon' } }, { icon: '🕐', name: { hi: 'घड़ी', en: 'clock' } }] },
+      { id: 'square', name: { hi: 'चौकोर', en: 'square' }, things: [{ icon: '🎁', name: { hi: 'उपहार', en: 'gift box' } }, { icon: '🧊', name: { hi: 'बर्फ़', en: 'ice cube' } }, { icon: '🖼️', name: { hi: 'चित्र', en: 'picture' } }] },
+      { id: 'triangle', name: { hi: 'तिकोना', en: 'triangle' }, things: [{ icon: '🍕', name: { hi: 'पिज़्ज़ा', en: 'pizza slice' } }, { icon: '⛺', name: { hi: 'तम्बू', en: 'tent' } }, { icon: '📐', name: { hi: 'गुनिया', en: 'set square' } }] },
+      { id: 'star', name: { hi: 'तारे जैसा', en: 'star-shaped' }, things: [{ icon: '⭐', name: { hi: 'तारा', en: 'star' } }, { icon: '🌟', name: { hi: 'चमकता तारा', en: 'shining star' } }] }
+    ];
+  }
+
+  // The four shapes come round in turn, so a round of six shows each at least once
+  buildRound() {
+    const order = GamePlayKit.shuffle(this.shapes);
+    const round = [];
+    for (let i = 0; i < this.roundLength; i++) {
+      const shape = order[i % order.length];
+      const right = GamePlayKit.sample(shape.things, 1)[0];
+      const wrong = GamePlayKit.sample(this.shapes.filter((s) => s.id !== shape.id), 2).map((s) => {
+        return { id: s.id, thing: GamePlayKit.sample(s.things, 1)[0] };
+      });
+      round.push({ shape: shape, right: right, choices: GamePlayKit.shuffle([{ id: shape.id, thing: right }].concat(wrong)) });
+    }
+    return round;
+  }
+
+  rightPick() {
+    return this.current().shape.id;
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    const q = this.current();
+    if (!q) return null;
+    return { hi: 'यह आकार ' + q.shape.name.hi + ' है। कौन सी चीज़ ' + q.shape.name.hi + ' है?', en: 'This shape is ' + q.shape.name.en + '. Which thing is ' + q.shape.name.en + '?' };
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const headerTitle = lang === 'hi' ? '🔷 आकार खोज: इस आकार की चीज़ ढूँढो!' : '🔷 Aakar Khoj: Find the Thing of This Shape!';
+    this.container.innerHTML = `
+      <div class="game-aakar vedic-theme">
+        <div class="aakar-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="scene-card aakar-stage ${this.solved ? 'is-solved' : ''}">
+          <div class="scene-card-row" aria-hidden="true">
+            <span class="aakar-shape aakar-shape-${q.shape.id}"></span>
+            <span class="scene-card-slot">${this.solved ? q.right.icon : '❓'}</span>
+          </div>
+          <div class="scene-card-caption">${GamePlayKit.capitalise(q.shape.name[lang] || q.shape.name.en)}</div>
+        </div>
+        <div class="quiz-pick-row">
+          ${q.choices.map((c) => `
+            <button class="quiz-pick-btn aakar-pick ${this.solved && c.id === q.shape.id ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && c.id === q.shape.id ? 'hint-glow' : ''}" data-pick="${c.id}">
+              <span class="quiz-pick-icon">${c.thing.icon}</span>
+              <span class="quiz-pick-name">${GamePlayKit.capitalise(c.thing.name[lang] || c.thing.name.en)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindPicks();
+  }
+
+  choose(shapeId, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    if (shapeId === q.shape.id) {
+      const slot = this.container.querySelector('.scene-card-slot');
+      if (slot) slot.textContent = q.right.icon;
+      const stage = this.container.querySelector('.scene-card');
+      if (stage) stage.classList.add('is-solved');
+      if (window.toddlerAudio) window.toddlerAudio.playTempleBell(1046.5);
+      this.answeredRight(btn, {
+        hi: 'हाँ! ' + q.right.name.hi + ' ' + q.shape.name.hi + ' है!',
+        en: 'Yes! The ' + q.right.name.en + ' is ' + q.shape.name.en + '!'
+      });
+    } else {
+      this.answeredWrong(btn, {
+        hi: 'यह नहीं! ऊपर का आकार देखो। कौन सी चीज़ ' + q.shape.name.hi + ' है?',
+        en: 'Not that one! Look at the shape above. Which thing is ' + q.shape.name.en + '?'
+      }, `.quiz-pick-btn[data-pick="${q.shape.id}"]`);
+    }
+  }
+}
+
+// ==========================================================================
+// 40. AGLA ANK (Number order: which number comes next?)
+// ==========================================================================
+class AglaAnkGame extends RoundQuizGame {
+  constructor(container) {
+    super(container, 6, 'ank_gyani', { hi: 'शाबाश! आप गिनती का क्रम खूब जानते हैं!', en: 'Well done! You know the order of numbers so well!' });
+    this.numberWords = {
+      hi: ['शून्य', 'एक', 'दो', 'तीन', 'चार', 'पाँच', 'छह', 'सात', 'आठ', 'नौ', 'दस'],
+      en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+    };
+  }
+
+  // Three numbers in a row and the fourth to find. Early questions stay small
+  // (the answer is 4 to 6); later ones reach up to 10.
+  buildRound() {
+    const round = [];
+    const used = {};
+    for (let i = 0; i < this.roundLength; i++) {
+      const lowest = i < 3 ? 4 : 6;
+      const highest = i < 3 ? 6 : 10;
+      let answer = lowest + Math.floor(Math.random() * (highest - lowest + 1));
+      let tries = 0;
+      while (used[answer] && tries < 20) { answer = lowest + Math.floor(Math.random() * (highest - lowest + 1)); tries++; }
+      used[answer] = true;
+      const near = [answer - 1, answer + 1, answer - 2, answer + 2].filter((n) => n >= 1 && n <= 10 && n !== answer);
+      const wrong = [near[0], GamePlayKit.sample(near.slice(1), 1)[0]];
+      round.push({ shown: [answer - 3, answer - 2, answer - 1], answer: answer, choices: GamePlayKit.shuffle([answer].concat(wrong)) });
+    }
+    return round;
+  }
+
+  rightPick() {
+    return String(this.current().answer);
+  }
+
+  digit(n) {
+    if (GamePlayKit.lang() !== 'hi') return String(n);
+    return String(n).split('').map((d) => '०१२३४५६७८९'.charAt(Number(d))).join('');
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    const q = this.current();
+    if (!q) return null;
+    const w = this.numberWords;
+    return {
+      hi: q.shown.map((n) => w.hi[n]).join(', ') + '... इसके बाद कौन सा अंक आएगा?',
+      en: q.shown.map((n) => GamePlayKit.capitalise(w.en[n])).join(', ') + '... which number comes next?'
+    };
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const headerTitle = lang === 'hi' ? '🔢 अगला अंक: इसके बाद क्या आएगा?' : '🔢 Agla Ank: Which Number Comes Next?';
+    this.container.innerHTML = `
+      <div class="game-ank vedic-theme">
+        <div class="ank-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="ank-train ${this.solved ? 'is-solved' : ''}" aria-label="${q.shown.join(', ')}, ?">
+          <span class="ank-engine" aria-hidden="true">🚂</span>
+          ${q.shown.map((n) => `<span class="ank-coach">${this.digit(n)}</span>`).join('')}
+          <span class="ank-coach ank-coach-next">${this.solved ? this.digit(q.answer) : '?'}</span>
+        </div>
+        <div class="quiz-pick-row">
+          ${q.choices.map((n) => `
+            <button class="quiz-pick-btn ank-pick ${this.solved && n === q.answer ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && n === q.answer ? 'hint-glow' : ''}" data-pick="${n}" aria-label="${this.numberWords[lang === 'hi' ? 'hi' : 'en'][n]}">
+              <span class="ank-pick-digit">${this.digit(n)}</span>
+              <span class="quiz-pick-name">${GamePlayKit.capitalise(this.numberWords[lang === 'hi' ? 'hi' : 'en'][n])}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindPicks();
+  }
+
+  choose(pick, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    const w = this.numberWords;
+    if (Number(pick) === q.answer) {
+      const next = this.container.querySelector('.ank-coach-next');
+      if (next) next.textContent = this.digit(q.answer);
+      const train = this.container.querySelector('.ank-train');
+      if (train) train.classList.add('is-solved');
+      if (window.toddlerAudio) window.toddlerAudio.playTempleBell(1046.5);
+      const all = q.shown.concat([q.answer]);
+      this.answeredRight(btn, {
+        hi: 'हाँ! ' + all.map((n) => w.hi[n]).join(', ') + '!',
+        en: 'Yes! ' + all.map((n) => GamePlayKit.capitalise(w.en[n])).join(', ') + '!'
+      });
+    } else {
+      this.answeredWrong(btn, {
+        hi: 'फिर गिनो! ' + q.shown.map((n) => w.hi[n]).join(', ') + '... अब क्या आएगा?',
+        en: 'Count again! ' + q.shown.map((n) => GamePlayKit.capitalise(w.en[n])).join(', ') + '... what comes now?'
+      }, `.quiz-pick-btn[data-pick="${q.answer}"]`);
+    }
+  }
+}
+
 // Global Exports
 if (typeof window !== 'undefined') {
   window.BubbleGame = BubbleGame;
@@ -9774,6 +10077,9 @@ if (typeof window !== 'undefined') {
   window.IndriyaGame = IndriyaGame;
   window.SawariGame = SawariGame;
   window.MausamGame = MausamGame;
+  window.RangKhojGame = RangKhojGame;
+  window.AakarKhojGame = AakarKhojGame;
+  window.AglaAnkGame = AglaAnkGame;
   window.CelebrationPetalShower = CelebrationPetalShower;
 }
 
@@ -9817,6 +10123,9 @@ if (typeof module !== 'undefined' && module.exports) {
     IndriyaGame,
     SawariGame,
     MausamGame,
+    RangKhojGame,
+    AakarKhojGame,
+    AglaAnkGame,
     CelebrationPetalShower,
     ToddlerPersistence,
     ToddlerRewards,

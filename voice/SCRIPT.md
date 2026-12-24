@@ -255,6 +255,27 @@ named as shown, then run `npm run voice-pack`. A tick means the recording is pre
 - [ ] `voice/en/mausam.mp3`  
   Mausam ka Saathi! See what the weather is like, and pick the thing that will help us now!
 
+## 🎨 Rang Khoj (`rangkhoj`)
+
+- [ ] `voice/hi/rangkhoj.mp3`  
+  रंग खोज! ऊपर एक रंग दिख रहा है। नीचे से उसी रंग की चीज़ ढूँढो!
+- [ ] `voice/en/rangkhoj.mp3`  
+  Rang Khoj! A colour is showing above. Find the thing of that same colour below!
+
+## 🔷 Aakar Khoj (`aakar`)
+
+- [ ] `voice/hi/aakar.mp3`  
+  आकार खोज! ऊपर एक आकार दिख रहा है। नीचे से उसी आकार की चीज़ ढूँढो!
+- [ ] `voice/en/aakar.mp3`  
+  Aakar Khoj! A shape is showing above. Find the thing of that same shape below!
+
+## 🔢 Agla Ank (`ank`)
+
+- [ ] `voice/hi/ank.mp3`  
+  अगला अंक! रेलगाड़ी के डिब्बों पर अंक लिखे हैं। गिनो और बताओ आखिरी डिब्बे पर कौन सा अंक आएगा!
+- [ ] `voice/en/ank.mp3`  
+  Agla Ank! The train coaches have numbers on them. Count along and tell which number goes on the last coach!
+
 ## 🎴 Smriti Jodi (`smriti`)
 
 - [ ] `voice/hi/smriti.mp3`  
