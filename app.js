@@ -50,6 +50,9 @@ const GAME_CATALOG = [
   { key: 'alag', icon: '🔍', name: { hi: 'अलग कौन', en: 'Alag Kaun' }, sub: { hi: 'जो अलग है उसे पहचानो', en: 'Spot the Odd One Out' }, hint: { hi: 'जो सबसे अलग है उसे छुओ! 🔍', en: 'Tap the one that is different! 🔍' } },
   { key: 'rang', icon: '🎨', name: { hi: 'रंग मिलन', en: 'Rang Milan' }, sub: { hi: 'दो रंग मिलाकर नया रंग', en: 'Mix Two Colours Into One' }, hint: { hi: 'बताओ, कौन सा रंग बनेगा? 🎨', en: 'Which colour will they make? 🎨' } },
   { key: 'taal', icon: '🥁', name: { hi: 'ताल संगत', en: 'Taal Sangat' }, sub: { hi: 'सुनो और वैसी ही ताल बजाओ', en: 'Listen & Repeat the Beat' }, hint: { hi: 'कान्हा की ताल दोहराओ! 🥁', en: "Play back Kanha's beat! 🥁" } },
+  { key: 'bhojan', icon: '🍽️', name: { hi: 'भोजन सेवा', en: 'Bhojan Seva' }, sub: { hi: 'किसे क्या खाना पसंद है?', en: 'Who Likes to Eat What?' }, hint: { hi: 'भूखे मित्र को सही भोजन दो! 🍽️', en: 'Give the hungry friend its food! 🍽️' } },
+  { key: 'tulna', icon: '⚖️', name: { hi: 'ज़्यादा-कम', en: 'Zyada-Kam' }, sub: { hi: 'किसमें ज़्यादा, किसमें कम?', en: 'Which Has More or Fewer?' }, hint: { hi: 'ज़्यादा या कम वाली थाली छुओ! ⚖️', en: 'Tap the plate with more or fewer! ⚖️' } },
+  { key: 'aadha', icon: '🧩', name: { hi: 'आधा-आधा', en: 'Aadha-Aadha' }, sub: { hi: 'चित्र का दूसरा आधा ढूँढो', en: 'Find the Other Half' }, hint: { hi: 'चित्र का दूसरा आधा चुनो! 🧩', en: 'Pick the other half of the picture! 🧩' } },
   { key: 'smriti', icon: '🎴', name: { hi: 'स्मृति जोड़ी', en: 'Smriti Jodi' }, sub: { hi: 'एक जैसे पत्तों की जोड़ी', en: 'Memory Matching Pairs' }, hint: { hi: 'दो पत्ते पलटो और जोड़ी ढूँढो! 🎴', en: 'Turn two cards and find the pair! 🎴' } }
 ];
 
@@ -196,7 +199,10 @@ class ToddlerApp {
       smriti: SmritiGame,
       alag: AlagKaunGame,
       rang: RangMilanGame,
-      taal: TaalSangatGame
+      taal: TaalSangatGame,
+      bhojan: BhojanSevaGame,
+      tulna: TulnaGame,
+      aadha: AadhaJodGame
     };
 
     // Commercial Memory Object Pools (Zero runtime GC stutter)
@@ -1516,6 +1522,18 @@ class ToddlerApp {
       taal: {
         hi: "ताल संगत! पहले ध्यान से सुनो कि कान्हा कौन से वाद्य बजाते हैं, फिर वही ताल उसी क्रम में बजाओ!",
         en: "Taal Sangat! First listen to the instruments Kanha plays, then play the same beat in the same order!"
+      },
+      bhojan: {
+        hi: "भोजन सेवा! हर मित्र को भूख लगी है। सोचो किसे क्या पसंद है और उसे वही खिलाओ!",
+        en: "Bhojan Seva! Every friend is hungry. Think about what each one likes and feed it that!"
+      },
+      tulna: {
+        hi: "ज़्यादा-कम! दोनों थालियाँ ध्यान से देखो और बताओ किसमें ज़्यादा हैं और किसमें कम!",
+        en: "Zyada-Kam! Look closely at both plates and tell which one has more and which has fewer!"
+      },
+      aadha: {
+        hi: "आधा-आधा! चित्र आधा ही दिख रहा है। नीचे से उसका दूसरा आधा ढूँढकर चित्र पूरा करो!",
+        en: "Aadha-Aadha! Only half the picture is showing. Find its other half below to make it whole!"
       }
     };
   }

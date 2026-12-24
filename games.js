@@ -199,6 +199,24 @@ const ToddlerRewards = {
       icon: '🥁',
       title: { hi: 'ताल गुरु', en: 'Rhythm Star' },
       desc: { hi: 'कान्हा की हर ताल दोहराई!', en: 'Played back every one of Kanha\'s beats!' }
+    },
+    {
+      id: 'bhojan_sevak',
+      icon: '🍽️',
+      title: { hi: 'भोजन सेवक', en: 'Kind Feeder' },
+      desc: { hi: 'हर मित्र को उसका मनपसंद भोजन खिलाया!', en: 'Fed every friend its favourite food!' }
+    },
+    {
+      id: 'tulna_gyani',
+      icon: '⚖️',
+      title: { hi: 'तुलना ज्ञानी', en: 'More-or-Fewer Star' },
+      desc: { hi: 'ज़्यादा और कम हर बार पहचाना!', en: 'Told more from fewer every time!' }
+    },
+    {
+      id: 'aadha_jod',
+      icon: '🧩',
+      title: { hi: 'चित्र जोड़', en: 'Picture Mender' },
+      desc: { hi: 'हर चित्र का दूसरा आधा ढूँढा!', en: 'Found the other half of every picture!' }
     }
   ],
 
@@ -378,6 +396,12 @@ const GamePlayKit = {
 
   sample: function(list, count) {
     return GamePlayKit.shuffle(list).slice(0, count);
+  },
+
+  // "the cow" -> "The cow", for the start of a spoken or printed sentence
+  capitalise: function(text) {
+    const str = String(text);
+    return str.charAt(0).toUpperCase() + str.slice(1);
   },
 
   // "१. प्रातः नमस्ते" / "1. Morning Namaste" -> the name without its order number
@@ -8661,6 +8685,404 @@ class TaalSangatGame {
   }
 }
 
+// ==========================================================================
+// ROUND QUIZ BASE — the shared skeleton of a "question, three answers" game:
+// a shuffled round, a hint after two misses, a sticker when the round is done.
+// A game supplies buildRound(), render(), openingPrompt() and calls
+// answeredRight() / answeredWrong() from its own choose().
+// ==========================================================================
+class RoundQuizGame {
+  constructor(container, roundLength, stickerId, roundPraise) {
+    this.container = container;
+    this.timers = new GameTimers();
+    this.hints = new HintTracker();
+    this.roundLength = roundLength;
+    this.stickerId = stickerId;
+    this.roundPraise = roundPraise;
+    this.qIdx = 0;
+    this.solved = false;
+    this.round = [];
+  }
+
+  current() {
+    return this.round[this.qIdx];
+  }
+
+  start() {
+    this.round = this.buildRound();
+    this.qIdx = 0;
+    this.solved = false;
+    this.hints.reset();
+    this.render();
+  }
+
+  stop() {
+    this.timers.clear();
+    this.container.innerHTML = '';
+  }
+
+  askQuestion() {
+    const prompt = this.openingPrompt();
+    if (prompt && window.toddlerAudio) window.toddlerAudio.speak(prompt);
+  }
+
+  // The right answer: praise now, then the next question (or a fresh round) after a pause
+  answeredRight(btn, praise, pauseMs) {
+    this.solved = true;
+    const isRoundEnd = this.qIdx === this.round.length - 1;
+    this.container.querySelectorAll('.hint-glow').forEach((b) => b.classList.remove('hint-glow'));
+    if (btn) btn.classList.add('quiz-correct');
+    if (window.toddlerAudio) {
+      window.toddlerAudio.triggerHaptic('celebration');
+      window.toddlerAudio.speak(praise);
+    }
+    CelebrationPetalShower.shower();
+    const pause = pauseMs || 3800;
+    if (isRoundEnd) {
+      GamePlayKit.finishRound(this.timers, this.stickerId, this.roundPraise, pause - 500);
+    }
+    this.timers.later(() => {
+      if (isRoundEnd) {
+        this.round = this.buildRound();
+        this.qIdx = 0;
+      } else {
+        this.qIdx++;
+      }
+      this.solved = false;
+      this.hints.reset();
+      this.render();
+      this.timers.later(() => this.askQuestion(), 250);
+    }, isRoundEnd ? pause + 3000 : pause);
+  }
+
+  // A wrong answer: a nudge, a spoken pointer, and from the second miss the right one glows
+  answeredWrong(btn, coach, rightSelector) {
+    if (btn) {
+      btn.classList.add('pattern-nudge');
+      this.timers.later(() => btn.classList.remove('pattern-nudge'), 500);
+    }
+    this.hints.miss();
+    if (this.hints.shouldHint()) {
+      const right = this.container.querySelector(rightSelector);
+      if (right) right.classList.add('hint-glow');
+    }
+    if (window.toddlerAudio) {
+      window.toddlerAudio.triggerHaptic('light');
+      window.toddlerAudio.speak(coach);
+    }
+  }
+
+  bindPicks() {
+    this.container.querySelectorAll('.quiz-pick-btn').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.choose(btn.dataset.pick, btn);
+      });
+    });
+  }
+
+  handleAnyKey() {
+    const q = this.current();
+    if (!q || this.solved) return;
+    const right = this.rightPick();
+    this.choose(right, this.container.querySelector(`.quiz-pick-btn[data-pick="${right}"]`));
+  }
+}
+
+// ==========================================================================
+// 29. BHOJAN SEVA (Caring for living things: who likes to eat what?)
+// ==========================================================================
+class BhojanSevaGame extends RoundQuizGame {
+  constructor(container) {
+    super(container, 6, 'bhojan_sevak', { hi: 'शाबाश! आपने सबको प्यार से खिलाया!', en: 'Well done! You fed everyone with love!' });
+    this.friends = [
+      { id: 'cow', icon: '🐄', name: { hi: 'गऊ माता', en: 'the cow' }, food: { id: 'grass', icon: '🌾', name: { hi: 'हरी घास', en: 'green grass' } } },
+      { id: 'monkey', icon: '🐒', name: { hi: 'बन्दर', en: 'the monkey' }, food: { id: 'banana', icon: '🍌', name: { hi: 'केला', en: 'a banana' } } },
+      { id: 'rabbit', icon: '🐇', name: { hi: 'खरगोश', en: 'the rabbit' }, food: { id: 'carrot', icon: '🥕', name: { hi: 'गाजर', en: 'a carrot' } } },
+      { id: 'squirrel', icon: '🐿️', name: { hi: 'गिलहरी', en: 'the squirrel' }, food: { id: 'nut', icon: '🥜', name: { hi: 'मूँगफली', en: 'peanuts' } } },
+      { id: 'parrot', icon: '🦜', name: { hi: 'तोता', en: 'the parrot' }, food: { id: 'chilli', icon: '🌶️', name: { hi: 'मिर्च', en: 'a chilli' } } },
+      { id: 'hen', icon: '🐔', name: { hi: 'मुर्गी', en: 'the hen' }, food: { id: 'corn', icon: '🌽', name: { hi: 'मक्का के दाने', en: 'corn' } } },
+      { id: 'cat', icon: '🐈', name: { hi: 'बिल्ली', en: 'the cat' }, food: { id: 'milk', icon: '🥛', name: { hi: 'दूध', en: 'milk' } } },
+      { id: 'bear', icon: '🐻', name: { hi: 'भालू', en: 'the bear' }, food: { id: 'honey', icon: '🍯', name: { hi: 'शहद', en: 'honey' } } },
+      { id: 'elephant', icon: '🐘', name: { hi: 'हाथी', en: 'the elephant' }, food: { id: 'melon', icon: '🍉', name: { hi: 'तरबूज़', en: 'watermelon' } } },
+      { id: 'kanha', icon: '👶', name: { hi: 'नन्हे कान्हा', en: 'little Kanha' }, food: { id: 'makhan', icon: '🧈', name: { hi: 'माखन', en: 'butter' } } }
+    ];
+  }
+
+  buildRound() {
+    return GamePlayKit.sample(this.friends, this.roundLength).map((friend) => {
+      const others = this.friends.filter((f) => f.id !== friend.id).map((f) => f.food);
+      return { friend: friend, choices: GamePlayKit.shuffle([friend.food].concat(GamePlayKit.sample(others, 2))) };
+    });
+  }
+
+  rightPick() {
+    return this.current().friend.food.id;
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    const q = this.current();
+    if (!q) return null;
+    return { hi: q.friend.name.hi + ' को भूख लगी है। क्या खिलाएँ?', en: GamePlayKit.capitalise(q.friend.name.en) + ' is hungry. What shall we feed?' };
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const headerTitle = lang === 'hi' ? '🍽️ भोजन सेवा: किसे क्या पसंद है?' : '🍽️ Bhojan Seva: Who Likes to Eat What?';
+    this.container.innerHTML = `
+      <div class="game-bhojan vedic-theme">
+        <div class="bhojan-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="bhojan-stage ${this.solved ? 'is-fed' : ''}">
+          <div class="bhojan-thought" aria-hidden="true"><span class="bhojan-thought-food">${this.solved ? q.friend.food.icon : '❓'}</span></div>
+          <div class="bhojan-friend" aria-hidden="true">${q.friend.icon}</div>
+          <div class="bhojan-caption">${lang === 'hi' ? q.friend.name.hi + ' को भूख लगी है!' : GamePlayKit.capitalise(q.friend.name.en) + ' is hungry!'}</div>
+        </div>
+        <div class="quiz-pick-row">
+          ${q.choices.map((food) => `
+            <button class="quiz-pick-btn ${this.solved && food.id === q.friend.food.id ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && food.id === q.friend.food.id ? 'hint-glow' : ''}" data-pick="${food.id}">
+              <span class="quiz-pick-icon">${food.icon}</span>
+              <span class="quiz-pick-name">${GamePlayKit.capitalise(food.name[lang] || food.name.en)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindPicks();
+  }
+
+  choose(foodId, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    if (foodId === q.friend.food.id) {
+      const stage = this.container.querySelector('.bhojan-stage');
+      if (stage) stage.classList.add('is-fed');
+      const thought = this.container.querySelector('.bhojan-thought-food');
+      if (thought) thought.textContent = q.friend.food.icon;
+      if (window.toddlerAudio) {
+        if (q.friend.id === 'cow') window.toddlerAudio.playGrassChew();
+        else window.toddlerAudio.playMakhanPop();
+      }
+      this.answeredRight(btn, {
+        hi: 'हाँ! ' + q.friend.name.hi + ' को ' + q.friend.food.name.hi + ' बहुत पसंद है!',
+        en: 'Yes! ' + GamePlayKit.capitalise(q.friend.name.en) + ' loves ' + q.friend.food.name.en + '!'
+      });
+    } else {
+      this.answeredWrong(btn, {
+        hi: 'नहीं नहीं! सोचो, ' + q.friend.name.hi + ' को क्या पसंद है?',
+        en: 'Not that one! Think, what does ' + q.friend.name.en + ' like to eat?'
+      }, `.quiz-pick-btn[data-pick="${q.friend.food.id}"]`);
+    }
+  }
+}
+
+// ==========================================================================
+// 30. ZYADA-KAM (Early maths: which group has more, which has fewer?)
+// ==========================================================================
+class TulnaGame extends RoundQuizGame {
+  constructor(container) {
+    super(container, 6, 'tulna_gyani', { hi: 'शाबाश! ज़्यादा और कम आपने खूब पहचाना!', en: 'Well done! You know more and fewer so well!' });
+    this.things = [
+      { icon: '🥭', name: { hi: 'आम', en: 'mangoes' } },
+      { icon: '🌼', name: { hi: 'फूल', en: 'flowers' } },
+      { icon: '🧈', name: { hi: 'माखन', en: 'butter pats' } },
+      { icon: '🦋', name: { hi: 'तितलियाँ', en: 'butterflies' } },
+      { icon: '⭐', name: { hi: 'तारे', en: 'stars' } },
+      { icon: '🐟', name: { hi: 'मछलियाँ', en: 'fish' } },
+      { icon: '🪔', name: { hi: 'दीपक', en: 'lamps' } }
+    ];
+    this.numberWords = {
+      hi: ['शून्य', 'एक', 'दो', 'तीन', 'चार', 'पाँच', 'छह', 'सात', 'आठ', 'नौ'],
+      en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+    };
+  }
+
+  // The round starts with a big, obvious difference and "more"; the gap narrows
+  // and "fewer" joins in as it goes on.
+  buildRound() {
+    const gaps = [4, 3, 3, 2, 2, 1];
+    const things = GamePlayKit.sample(this.things, this.roundLength);
+    return gaps.slice(0, this.roundLength).map((gap, i) => {
+      const small = 1 + Math.floor(Math.random() * (9 - gap));
+      const big = small + gap;
+      const bigOnLeft = Math.random() < 0.5;
+      return {
+        thing: things[i],
+        ask: i < 2 ? 'more' : (Math.random() < 0.5 ? 'more' : 'fewer'),
+        left: bigOnLeft ? big : small,
+        right: bigOnLeft ? small : big
+      };
+    });
+  }
+
+  rightPick() {
+    const q = this.current();
+    const leftWins = q.ask === 'more' ? q.left > q.right : q.left < q.right;
+    return leftWins ? 'left' : 'right';
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    const q = this.current();
+    if (!q) return null;
+    return q.ask === 'more'
+      ? { hi: 'किस थाली में ' + q.thing.name.hi + ' ज़्यादा हैं?', en: 'Which plate has more ' + q.thing.name.en + '?' }
+      : { hi: 'किस थाली में ' + q.thing.name.hi + ' कम हैं?', en: 'Which plate has fewer ' + q.thing.name.en + '?' };
+  }
+
+  digit(n) {
+    return GamePlayKit.lang() === 'hi' ? '०१२३४५६७८९'.charAt(n) : String(n);
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const headerTitle = lang === 'hi' ? '⚖️ ज़्यादा-कम: किस थाली में ज़्यादा, किसमें कम?' : '⚖️ Zyada-Kam: Which Plate Has More, Which Has Fewer?';
+    const ask = q.ask === 'more' ? (lang === 'hi' ? '👆 ज़्यादा वाली थाली छुओ' : '👆 Tap the plate with MORE') : (lang === 'hi' ? '👆 कम वाली थाली छुओ' : '👆 Tap the plate with FEWER');
+    const right = this.rightPick();
+    const plate = (side, count) => `
+      <button class="quiz-pick-btn tulna-plate ${this.solved && side === right ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && side === right ? 'hint-glow' : ''}" data-pick="${side}" aria-label="${count} ${q.thing.name[lang] || q.thing.name.en}">
+        <span class="tulna-items">${new Array(count + 1).join('<span class="tulna-item">' + q.thing.icon + '</span>')}</span>
+        <span class="tulna-count ${this.solved ? '' : 'is-hidden'}">${this.digit(count)}</span>
+      </button>`;
+    this.container.innerHTML = `
+      <div class="game-tulna vedic-theme">
+        <div class="tulna-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="tulna-ask tulna-ask-${q.ask}">${ask}</div>
+        <div class="tulna-plates">
+          ${plate('left', q.left)}
+          ${plate('right', q.right)}
+        </div>
+      </div>
+    `;
+    this.bindPicks();
+  }
+
+  choose(side, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    const picked = side === 'left' ? q.left : q.right;
+    const other = side === 'left' ? q.right : q.left;
+    if (side === this.rightPick()) {
+      // Now the numbers appear on both plates, so the child sees why
+      this.container.querySelectorAll('.tulna-count').forEach((c) => c.classList.remove('is-hidden'));
+      if (window.toddlerAudio) window.toddlerAudio.playTempleBell(1046.5);
+      const w = this.numberWords;
+      this.answeredRight(btn, q.ask === 'more'
+        ? { hi: 'हाँ! ' + w.hi[picked] + ' ज़्यादा है, ' + w.hi[other] + ' कम है!', en: 'Yes! ' + GamePlayKit.capitalise(w.en[picked]) + ' is more than ' + w.en[other] + '!' }
+        : { hi: 'हाँ! ' + w.hi[picked] + ' कम है, ' + w.hi[other] + ' ज़्यादा है!', en: 'Yes! ' + GamePlayKit.capitalise(w.en[picked]) + ' is fewer than ' + w.en[other] + '!' });
+    } else {
+      this.answeredWrong(btn, q.ask === 'more'
+        ? { hi: 'फिर से देखो! जिस थाली में ज़्यादा हैं उसे छुओ।', en: 'Look again! Tap the plate that has more.' }
+        : { hi: 'फिर से देखो! जिस थाली में कम हैं उसे छुओ।', en: 'Look again! Tap the plate that has fewer.' },
+        `.quiz-pick-btn[data-pick="${this.rightPick()}"]`);
+    }
+  }
+}
+
+// ==========================================================================
+// 31. AADHA-AADHA (Visual closure: find the other half of the picture)
+// ==========================================================================
+class AadhaJodGame extends RoundQuizGame {
+  constructor(container) {
+    super(container, 6, 'aadha_jod', { hi: 'शाबाश! आपने हर चित्र पूरा कर दिया!', en: 'Well done! You completed every picture!' });
+    this.pictures = [
+      { id: 'butterfly', icon: '🦋', name: { hi: 'तितली', en: 'butterfly' } },
+      { id: 'apple', icon: '🍎', name: { hi: 'सेब', en: 'apple' } },
+      { id: 'sunflower', icon: '🌻', name: { hi: 'सूरजमुखी', en: 'sunflower' } },
+      { id: 'house', icon: '🏠', name: { hi: 'घर', en: 'house' } },
+      { id: 'star', icon: '⭐', name: { hi: 'तारा', en: 'star' } },
+      { id: 'ladybird', icon: '🐞', name: { hi: 'लाल भृंग', en: 'ladybird' } },
+      { id: 'tree', icon: '🌳', name: { hi: 'पेड़', en: 'tree' } },
+      { id: 'heart', icon: '❤️', name: { hi: 'दिल', en: 'heart' } },
+      { id: 'balloon', icon: '🎈', name: { hi: 'गुब्बारा', en: 'balloon' } },
+      { id: 'owl', icon: '🦉', name: { hi: 'उल्लू', en: 'owl' } },
+      { id: 'lotus', icon: '🪷', name: { hi: 'कमल', en: 'lotus' } },
+      { id: 'frog', icon: '🐸', name: { hi: 'मेंढक', en: 'frog' } }
+    ];
+  }
+
+  buildRound() {
+    return GamePlayKit.sample(this.pictures, this.roundLength).map((target) => {
+      const others = this.pictures.filter((p) => p.id !== target.id);
+      return { target: target, choices: GamePlayKit.shuffle([target].concat(GamePlayKit.sample(others, 2))) };
+    });
+  }
+
+  rightPick() {
+    return this.current().target.id;
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    return { hi: 'इस चित्र का दूसरा आधा कौन सा है?', en: 'Which is the other half of this picture?' };
+  }
+
+  half(icon, side) {
+    return `<span class="aadha-half aadha-half-${side}" aria-hidden="true"><span class="aadha-glyph">${icon}</span></span>`;
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const headerTitle = lang === 'hi' ? '🧩 आधा-आधा: चित्र का दूसरा आधा ढूँढो!' : '🧩 Aadha-Aadha: Find the Other Half!';
+    this.container.innerHTML = `
+      <div class="game-aadha vedic-theme">
+        <div class="aadha-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="aadha-stage ${this.solved ? 'is-joined' : ''}">
+          <div class="aadha-picture">
+            ${this.half(q.target.icon, 'left')}
+            <span class="aadha-missing">${this.solved ? this.half(q.target.icon, 'right') : '<span class="aadha-question">❓</span>'}</span>
+          </div>
+          <div class="aadha-caption">${this.solved ? (q.target.name[lang] || q.target.name.en) : (lang === 'hi' ? 'दूसरा आधा कहाँ है?' : 'Where is the other half?')}</div>
+        </div>
+        <div class="quiz-pick-row">
+          ${q.choices.map((pic) => `
+            <button class="quiz-pick-btn aadha-pick ${this.solved && pic.id === q.target.id ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && pic.id === q.target.id ? 'hint-glow' : ''}" data-pick="${pic.id}" aria-label="${lang === 'hi' ? 'आधा ' + pic.name.hi : 'Half of the ' + pic.name.en}">
+              ${this.half(pic.icon, 'right')}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindPicks();
+  }
+
+  choose(picId, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    const lang = GamePlayKit.lang();
+    if (picId === q.target.id) {
+      const missing = this.container.querySelector('.aadha-missing');
+      if (missing) missing.innerHTML = this.half(q.target.icon, 'right');
+      const stage = this.container.querySelector('.aadha-stage');
+      if (stage) stage.classList.add('is-joined');
+      const caption = this.container.querySelector('.aadha-caption');
+      if (caption) caption.textContent = q.target.name[lang] || q.target.name.en;
+      if (window.toddlerAudio) window.toddlerAudio.playJalTarang(880);
+      this.answeredRight(btn, {
+        hi: 'हाँ! दोनों आधे मिलकर ' + q.target.name.hi + ' बन गया!',
+        en: 'Yes! The two halves make a ' + q.target.name.en + '!'
+      });
+    } else {
+      this.answeredWrong(btn, {
+        hi: 'यह आधा नहीं जुड़ता। रंग और आकार ध्यान से देखो!',
+        en: 'That half does not fit. Look closely at the colour and shape!'
+      }, `.quiz-pick-btn[data-pick="${q.target.id}"]`);
+    }
+  }
+}
+
 // Global Exports
 if (typeof window !== 'undefined') {
   window.BubbleGame = BubbleGame;
@@ -8691,6 +9113,9 @@ if (typeof window !== 'undefined') {
   window.AlagKaunGame = AlagKaunGame;
   window.RangMilanGame = RangMilanGame;
   window.TaalSangatGame = TaalSangatGame;
+  window.BhojanSevaGame = BhojanSevaGame;
+  window.TulnaGame = TulnaGame;
+  window.AadhaJodGame = AadhaJodGame;
   window.CelebrationPetalShower = CelebrationPetalShower;
 }
 
@@ -8724,6 +9149,10 @@ if (typeof module !== 'undefined' && module.exports) {
     AlagKaunGame,
     RangMilanGame,
     TaalSangatGame,
+    RoundQuizGame,
+    BhojanSevaGame,
+    TulnaGame,
+    AadhaJodGame,
     CelebrationPetalShower,
     ToddlerPersistence,
     ToddlerRewards,

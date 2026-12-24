@@ -192,6 +192,27 @@ named as shown, then run `npm run voice-pack`. A tick means the recording is pre
 - [ ] `voice/en/taal.mp3`  
   Taal Sangat! First listen to the instruments Kanha plays, then play the same beat in the same order!
 
+## 🍽️ Bhojan Seva (`bhojan`)
+
+- [ ] `voice/hi/bhojan.mp3`  
+  भोजन सेवा! हर मित्र को भूख लगी है। सोचो किसे क्या पसंद है और उसे वही खिलाओ!
+- [ ] `voice/en/bhojan.mp3`  
+  Bhojan Seva! Every friend is hungry. Think about what each one likes and feed it that!
+
+## ⚖️ Zyada-Kam (`tulna`)
+
+- [ ] `voice/hi/tulna.mp3`  
+  ज़्यादा-कम! दोनों थालियाँ ध्यान से देखो और बताओ किसमें ज़्यादा हैं और किसमें कम!
+- [ ] `voice/en/tulna.mp3`  
+  Zyada-Kam! Look closely at both plates and tell which one has more and which has fewer!
+
+## 🧩 Aadha-Aadha (`aadha`)
+
+- [ ] `voice/hi/aadha.mp3`  
+  आधा-आधा! चित्र आधा ही दिख रहा है। नीचे से उसका दूसरा आधा ढूँढकर चित्र पूरा करो!
+- [ ] `voice/en/aadha.mp3`  
+  Aadha-Aadha! Only half the picture is showing. Find its other half below to make it whole!
+
 ## 🎴 Smriti Jodi (`smriti`)
 
 - [ ] `voice/hi/smriti.mp3`  

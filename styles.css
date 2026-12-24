@@ -7359,3 +7359,364 @@ p {
 }
 .fullscreen-lock-notice.is-partial { background: #9A3412; }
 .fullscreen-lock-notice.fade-out { opacity: 0; }
+
+/* ==========================================================================
+   RELEASE 5.17 — GAME SCENES
+   Every game gets its own soft, coloured scene instead of a flat cream page;
+   six games that sat against the left edge on wide screens are centred; and
+   the round-based games grow on large screens so they fill a laptop or TV.
+   ========================================================================== */
+
+/* These six were capped in width but never centred */
+.game-stage-wrapper {
+  margin-inline: auto;
+  justify-content: center;
+  gap: clamp(14px, 4vh, 44px);
+}
+
+/* A scene is two colours and a scatter of soft light spots, set per game below */
+.game-root[data-game] {
+  --scene-a: #FFFBEB;
+  --scene-b: #FEF3C7;
+  --scene-glow: rgba(255, 255, 255, 0.75);
+}
+.game-root[data-game="prakriti"],
+.game-root[data-game="dhyana"],
+.game-root[data-game="matki"],
+.game-root[data-game="bhuta"],
+.game-root[data-game="utsava"],
+.game-root[data-game="vadya"],
+.game-root[data-game="pattern"],
+.game-root[data-game="dinacharya"],
+.game-root[data-game="habitat"],
+.game-root[data-game="yoga"],
+.game-root[data-game="ritu"],
+.game-root[data-game="kolam"],
+.game-root[data-game="sanskara"],
+.game-root[data-game="mandir"],
+.game-root[data-game="ginti"],
+.game-root[data-game="chhaya"],
+.game-root[data-game="smriti"],
+.game-root[data-game="bhojan"],
+.game-root[data-game="tulna"],
+.game-root[data-game="aadha"] {
+  background:
+    radial-gradient(circle at 9% 14%, var(--scene-glow) 0, var(--scene-glow) 46px, transparent 47px),
+    radial-gradient(circle at 91% 22%, var(--scene-glow) 0, var(--scene-glow) 30px, transparent 31px),
+    radial-gradient(circle at 82% 84%, var(--scene-glow) 0, var(--scene-glow) 62px, transparent 63px),
+    radial-gradient(circle at 14% 88%, var(--scene-glow) 0, var(--scene-glow) 24px, transparent 25px),
+    radial-gradient(circle at 50% 6%, var(--scene-glow) 0, var(--scene-glow) 16px, transparent 17px),
+    radial-gradient(ellipse at 50% 115%, var(--scene-b) 0, transparent 62%),
+    linear-gradient(165deg, var(--scene-a) 0%, var(--scene-b) 100%);
+}
+.game-root[data-game="prakriti"]   { --scene-a: #ECFDF5; --scene-b: #D9F99D; }
+.game-root[data-game="dhyana"]     { --scene-a: #EEF2FF; --scene-b: #FBCFE8; }
+.game-root[data-game="matki"]      { --scene-a: #FFF7ED; --scene-b: #FED7AA; }
+.game-root[data-game="bhuta"]      { --scene-a: #E0F2FE; --scene-b: #D9F99D; }
+.game-root[data-game="utsava"]     { --scene-a: #FFE4E6; --scene-b: #FDE68A; }
+.game-root[data-game="vadya"]      { --scene-a: #FFF7ED; --scene-b: #FECACA; }
+.game-root[data-game="pattern"]    { --scene-a: #F5F3FF; --scene-b: #FDE68A; }
+.game-root[data-game="dinacharya"] { --scene-a: #FEF3C7; --scene-b: #BAE6FD; }
+.game-root[data-game="habitat"]    { --scene-a: #E0F2FE; --scene-b: #BBF7D0; }
+.game-root[data-game="yoga"]       { --scene-a: #F0FDFA; --scene-b: #FEF08A; }
+.game-root[data-game="ritu"]       { --scene-a: #FCE7F3; --scene-b: #CFFAFE; }
+.game-root[data-game="kolam"]      { --scene-a: #FFF1F2; --scene-b: #FED7AA; }
+.game-root[data-game="sanskara"]   { --scene-a: #FDF2F8; --scene-b: #FDE68A; }
+.game-root[data-game="mandir"]     { --scene-a: #E0F2FE; --scene-b: #FDE68A; }
+.game-root[data-game="ginti"]      { --scene-a: #FEF9C3; --scene-b: #FDBA74; }
+.game-root[data-game="chhaya"]     { --scene-a: #FEF3C7; --scene-b: #FDBA74; }
+.game-root[data-game="smriti"]     { --scene-a: #E0E7FF; --scene-b: #F5D0FE; }
+.game-root[data-game="bhojan"]     { --scene-a: #ECFCCB; --scene-b: #FDE68A; }
+.game-root[data-game="tulna"]      { --scene-a: #E0F2FE; --scene-b: #FBCFE8; }
+.game-root[data-game="aadha"]      { --scene-a: #F3E8FF; --scene-b: #A7F3D0; }
+/* Bedtime mode keeps its own twilight */
+#app-container.shanti-mode .game-root[data-game] { --scene-glow: rgba(255, 255, 255, 0.25); }
+
+/* Answer buttons look pressable: a solid edge underneath that the button sinks into */
+.ginti-choice-btn,
+.chhaya-choice-btn,
+.pattern-choice-btn,
+.sanskara-choice-btn,
+.habitat-basket-btn,
+.mandir-piece-btn,
+.rang-choice-btn,
+.dinacharya-choice,
+.alag-tile,
+.quiz-pick-btn {
+  box-shadow: 0 6px 0 rgba(120, 53, 15, 0.22), 0 12px 20px rgba(120, 53, 15, 0.12);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.ginti-choice-btn:active,
+.chhaya-choice-btn:active,
+.pattern-choice-btn:active,
+.sanskara-choice-btn:active,
+.habitat-basket-btn:active,
+.mandir-piece-btn:active,
+.rang-choice-btn:active,
+.dinacharya-choice:active,
+.alag-tile:active,
+.quiz-pick-btn:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 rgba(120, 53, 15, 0.22), 0 4px 8px rgba(120, 53, 15, 0.12);
+}
+
+/* Game titles: one consistent ribbon with a little lift */
+[class$="-header"] > h2 {
+  box-shadow: 0 4px 0 rgba(217, 119, 6, 0.18), 0 8px 18px rgba(120, 53, 15, 0.08);
+}
+
+/* Large screens (laptop, desktop, TV): the tap-only games grow to use the room.
+   Games with dragging or a canvas are left at natural size, since scaling
+   would shift the positions they measure. Percentage heights already take
+   zoom into account, so min-height: 100% still means "fill the stage". */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .game-pattern, .game-dinacharya, .game-habitat, .game-yoga, .game-ritu, .game-kolam,
+  .game-sanskara, .game-mandir, .game-ginti, .game-chhaya, .game-smriti,
+  .game-alag, .game-rang, .game-taal, .game-bhojan, .game-tulna, .game-aadha {
+    zoom: 1.22;
+  }
+  .game-stage-wrapper {
+    zoom: 1.18;
+  }
+}
+@media (min-width: 1600px) and (min-height: 900px) {
+  .game-pattern, .game-dinacharya, .game-habitat, .game-yoga, .game-ritu, .game-kolam,
+  .game-sanskara, .game-mandir, .game-ginti, .game-chhaya, .game-smriti,
+  .game-alag, .game-rang, .game-taal, .game-bhojan, .game-tulna, .game-aadha {
+    zoom: 1.5;
+  }
+  .game-stage-wrapper {
+    zoom: 1.4;
+  }
+}
+
+/* ==========================================================================
+   RELEASE 5.17 — THREE MORE GAMES (shared quiz pieces, then each game)
+   ========================================================================== */
+.game-bhojan, .game-tulna, .game-aadha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 18px 16px 36px;
+  min-height: 100%;
+}
+.bhojan-header h2, .tulna-header h2, .aadha-header h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #78350F;
+  background: rgba(255, 251, 235, 0.94);
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 3px solid #FDE68A;
+  text-align: center;
+}
+.quiz-pick-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+.quiz-pick-btn {
+  width: 136px;
+  min-height: 124px;
+  padding: 12px 8px;
+  border-radius: 28px;
+  background: #FFFFFF;
+  border: 5px solid #F59E0B;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: inherit;
+}
+.quiz-pick-icon { font-size: 3.2rem; line-height: 1.1; }
+.quiz-pick-name { font-size: 1.02rem; font-weight: 800; color: #1E293B; text-align: center; }
+
+/* 29. Bhojan Seva */
+.bhojan-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 44px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 4px solid #84CC16;
+  border-radius: 36px;
+  box-shadow: 0 10px 26px rgba(77, 124, 15, 0.16);
+}
+.bhojan-friend { font-size: 6.2rem; line-height: 1.05; animation: bhojan-wait 1.6s ease-in-out infinite; }
+@keyframes bhojan-wait {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+}
+.bhojan-stage.is-fed .bhojan-friend { animation: bhojan-munch 0.42s ease-in-out 5; }
+@keyframes bhojan-munch {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.1, 0.9); }
+}
+.bhojan-thought {
+  position: absolute;
+  top: -18px;
+  right: -14px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 4px solid #84CC16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.1rem;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+}
+/* Two small bubbles lead from the friend up to its thought */
+.bhojan-thought::before, .bhojan-thought::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid #84CC16;
+}
+.bhojan-thought::before { width: 16px; height: 16px; left: -6px; bottom: -8px; }
+.bhojan-thought::after { width: 9px; height: 9px; left: -18px; bottom: -20px; }
+.bhojan-stage.is-fed .bhojan-thought { border-color: #10B981; background: #ECFDF5; }
+.bhojan-caption, .aadha-caption {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #3F6212;
+  text-align: center;
+}
+
+/* 30. Zyada-Kam */
+.tulna-ask {
+  font-size: 1.25rem;
+  font-weight: 900;
+  padding: 8px 20px;
+  border-radius: 999px;
+  color: #FFFFFF;
+  background: #2563EB;
+  box-shadow: 0 5px 0 #1E40AF;
+}
+.tulna-ask-fewer { background: #DB2777; box-shadow: 0 5px 0 #9D174D; }
+.tulna-plates {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  width: min(100%, 640px);
+}
+.quiz-pick-btn.tulna-plate {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 200px;
+  border-radius: 36px;
+  border-color: #38BDF8;
+  background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F0F9FF 70%, #E0F2FE 100%);
+  gap: 8px;
+}
+.tulna-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 2px 4px;
+  flex: 1;
+}
+.tulna-item { font-size: 2.3rem; line-height: 1.15; }
+.tulna-count {
+  min-width: 52px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  background: #0EA5E9;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.tulna-count.is-hidden { opacity: 0; transform: scale(0.6); }
+
+/* 31. Aadha-Aadha */
+.aadha-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 30px 12px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 4px solid #A78BFA;
+  border-radius: 36px;
+  box-shadow: 0 10px 26px rgba(109, 40, 217, 0.14);
+}
+.aadha-picture { display: flex; align-items: center; font-size: 7rem; }
+/* Half a picture: a window half as wide as the glyph box, showing one side of it */
+.aadha-half {
+  display: inline-block;
+  width: 0.65em;
+  height: 1.3em;
+  overflow: hidden;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+.aadha-glyph {
+  display: block;
+  width: 1.3em;
+  text-align: center;
+}
+.aadha-half-right .aadha-glyph { margin-left: -0.65em; }
+.aadha-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.65em;
+  height: 1.3em;
+  margin-left: 0.1em;
+  border: 4px dashed #A78BFA;
+  border-radius: 0 22px 22px 0;
+  transition: margin 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
+}
+.aadha-question { font-size: 0.3em; }
+.aadha-stage.is-joined .aadha-missing { margin-left: 0; border-color: transparent; }
+.aadha-stage.is-joined .aadha-picture { animation: aadha-pop 0.6s ease 0.35s; }
+@keyframes aadha-pop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.14) rotate(-4deg); }
+}
+.aadha-caption { color: #5B21B6; }
+.quiz-pick-btn.aadha-pick { border-color: #A78BFA; font-size: 4.6rem; width: 124px; min-height: 136px; }
+
+@media (max-width: 600px) {
+  .bhojan-header h2, .tulna-header h2, .aadha-header h2 { font-size: 1.05rem; padding: 8px 14px; }
+  .game-bhojan, .game-tulna, .game-aadha { gap: 12px; padding: 12px 12px 28px; }
+  .quiz-pick-row { gap: 10px; flex-wrap: nowrap; }
+  .quiz-pick-btn { width: 102px; min-height: 108px; padding: 8px 4px; border-radius: 24px; }
+  .quiz-pick-icon { font-size: 2.6rem; }
+  .quiz-pick-name { font-size: 0.86rem; }
+  .bhojan-friend { font-size: 5rem; }
+  .bhojan-caption, .aadha-caption { font-size: 1rem; }
+  .tulna-ask { font-size: 1.05rem; }
+  .tulna-plates { gap: 10px; }
+  .quiz-pick-btn.tulna-plate { min-height: 190px; border-radius: 28px; }
+  .tulna-item { font-size: 1.7rem; }
+  .aadha-picture { font-size: 5.6rem; }
+  .quiz-pick-btn.aadha-pick { font-size: 3.6rem; width: 98px; min-height: 112px; }
+}
+@media (max-height: 520px) {
+  .game-bhojan, .game-tulna, .game-aadha { gap: 8px; padding: 8px 12px 16px; }
+  .bhojan-header h2, .tulna-header h2, .aadha-header h2 { font-size: 1rem; padding: 5px 14px; border-width: 2px; }
+  .bhojan-stage { padding: 6px 36px; border-radius: 26px; }
+  .bhojan-friend { font-size: 3.4rem; }
+  .bhojan-thought { width: 50px; height: 50px; font-size: 1.5rem; top: -10px; }
+  .bhojan-caption, .aadha-caption { font-size: 0.9rem; }
+  .quiz-pick-btn { min-height: 84px; width: 120px; border-radius: 22px; }
+  .quiz-pick-icon { font-size: 2.2rem; }
+  .tulna-ask { font-size: 0.95rem; padding: 4px 14px; }
+  .quiz-pick-btn.tulna-plate { min-height: 130px; }
+  .tulna-item { font-size: 1.6rem; }
+  .aadha-stage { padding: 6px 24px; border-radius: 26px; }
+  .aadha-picture { font-size: 3.6rem; }
+  .quiz-pick-btn.aadha-pick { font-size: 2.8rem; min-height: 84px; }
+}

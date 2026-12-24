@@ -138,7 +138,10 @@ const expectedGames = [
   'SmritiGame',
   'AlagKaunGame',
   'RangMilanGame',
-  'TaalSangatGame'
+  'TaalSangatGame',
+  'BhojanSevaGame',
+  'TulnaGame',
+  'AadhaJodGame'
 ];
 
 expectedGames.forEach((gameClass) => {
@@ -295,7 +298,7 @@ assert(stylesCode.includes('.bhramari-bee-flight'), 'styles.css defines bhramari
 assert(appCode.includes('speakCurrentGameGuidance('), 'app.js implements speakCurrentGameGuidance() for instant audio instructions');
 assert(appCode.includes('initGameGuidance()'), 'app.js implements initGameGuidance() with bilingual instructions');
 assert(appCode.includes('openRewardsModal('), 'app.js implements openRewardsModal() for Lila Sticker Album');
-const allGames = ['bubbles', 'peekaboo', 'xylophone', 'aarti', 'shapes', 'sparkles', 'shringar', 'akshara', 'prakriti', 'dhyana', 'matki', 'bhuta', 'utsava', 'vadya', 'pattern', 'dinacharya', 'habitat', 'yoga', 'ritu', 'kolam', 'sanskara', 'mandir', 'ginti', 'chhaya', 'smriti', 'alag', 'rang', 'taal'];
+const allGames = ['bubbles', 'peekaboo', 'xylophone', 'aarti', 'shapes', 'sparkles', 'shringar', 'akshara', 'prakriti', 'dhyana', 'matki', 'bhuta', 'utsava', 'vadya', 'pattern', 'dinacharya', 'habitat', 'yoga', 'ritu', 'kolam', 'sanskara', 'mandir', 'ginti', 'chhaya', 'smriti', 'alag', 'rang', 'taal', 'bhojan', 'tulna', 'aadha'];
 allGames.forEach(g => {
   assert(appCode.includes(`${g}: {`), `app.js defines complete verbal guidance for game '${g}'`);
 });
@@ -708,7 +711,7 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   const stickerIds = G.ToddlerRewards.stickers.map((s) => s.id);
   assert(stickerIds.length === allGames.length && new Set(stickerIds).size === stickerIds.length, `Sticker album has one unique sticker per game (${stickerIds.length})`);
   const awarded = {};
-  (gamesCode.match(/(?:ToddlerRewards\.award(?:Quietly)?\(|celebrateRound\(|finishRound\(this\.\w+, )'(\w+)'/g) || []).forEach((m) => { awarded[m.split("'")[1]] = true; });
+  (gamesCode.match(/(?:ToddlerRewards\.award(?:Quietly)?\(|celebrateRound\(|finishRound\(this\.\w+, |super\(container, \d+, )'(\w+)'/g) || []).forEach((m) => { awarded[m.split("'")[1]] = true; });
   const unreachable = stickerIds.filter((id) => !awarded[id]);
   const unknown = Object.keys(awarded).filter((id) => stickerIds.indexOf(id) === -1);
   assert(unreachable.length === 0 && unknown.length === 0, `Every sticker can be earned and every award names a real sticker (${unreachable.concat(unknown).join(', ') || 'ok'})`);
@@ -724,6 +727,40 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   assert(typeof G.ToddlerRewards.awardQuietly === 'function', 'Stickers can be awarded without a voice line that the game would cut off');
   assert(!/scrollIntoView/.test(gamesCode), 'Games never scroll the whole page to reveal a control');
   assert(/this\.diwaliLit\[lightIdx\] = true/.test(gamesCode), 'Diwali: the lamp that is tapped is the one that lights');
+
+  // v5.17: three more games on the shared round-quiz base
+  const bhojan = new G.BhojanSevaGame({});
+  const tulna = new G.TulnaGame({});
+  const aadha = new G.AadhaJodGame({});
+  let quizOk = true;
+  for (let run = 0; run < 200; run++) {
+    bhojan.round = bhojan.buildRound();
+    bhojan.round.forEach((q, i) => {
+      bhojan.qIdx = i;
+      const ids = q.choices.map((f) => f.id);
+      if (ids.length !== 3 || new Set(ids).size !== 3 || ids.indexOf(bhojan.rightPick()) === -1 || bhojan.rightPick() !== q.friend.food.id) quizOk = false;
+    });
+    if (new Set(bhojan.round.map((q) => q.friend.id)).size !== bhojan.roundLength) quizOk = false;
+    tulna.round = tulna.buildRound();
+    tulna.round.forEach((q, i) => {
+      tulna.qIdx = i;
+      const right = tulna.rightPick();
+      const picked = right === 'left' ? q.left : q.right;
+      const other = right === 'left' ? q.right : q.left;
+      if (q.left === q.right || q.left < 1 || q.right < 1 || q.left > 9 || q.right > 9) quizOk = false;
+      if (q.ask === 'more' ? picked <= other : picked >= other) quizOk = false;
+      if (i < 2 && q.ask !== 'more') quizOk = false;
+    });
+    aadha.round = aadha.buildRound();
+    aadha.round.forEach((q, i) => {
+      aadha.qIdx = i;
+      const ids = q.choices.map((p) => p.id);
+      if (ids.length !== 3 || new Set(ids).size !== 3 || ids.indexOf(aadha.rightPick()) === -1) quizOk = false;
+    });
+  }
+  assert(quizOk, 'Bhojan Seva, Zyada-Kam and Aadha-Aadha: every question has exactly one right answer among distinct choices');
+  assert(new Set(bhojan.friends.map((f) => f.food.id)).size === bhojan.friends.length, 'Bhojan Seva: no two friends share a food, so a wrong choice is never also right');
+  assert(G.GamePlayKit.capitalise('the cow') === 'The cow', 'Sentences that start with a name are capitalised');
 
   // v5.16: in fullscreen nothing a child presses reaches the browser
   const guard = appCode.slice(appCode.indexOf('  bindFullscreenGuard() {'), appCode.indexOf('  armHistoryTrap() {'));
