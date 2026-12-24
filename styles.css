@@ -4982,6 +4982,14 @@ html, body {
   animation: toast-slide-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   pointer-events: none;
 }
+/* left: 50% would otherwise cap the pill at half the screen and wrap its text on phones */
+.rewards-toast-popup {
+  width: max-content;
+  max-width: calc(100vw - 24px);
+}
+.rewards-toast-popup .toast-text {
+  min-width: 0;
+}
 .rewards-toast-popup.fade-out {
   animation: toast-slide-out 0.4s ease-in forwards;
 }
@@ -5776,6 +5784,20 @@ html, body {
 .gate-keypad.gate-cooldown .gate-num-btn {
   opacity: 0.45;
   pointer-events: none;
+}
+
+/* The top bar scrolls sideways on narrow screens: fade whichever edge hides more buttons */
+.top-navbar.more-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), rgba(0, 0, 0, 0.15));
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), rgba(0, 0, 0, 0.15));
+}
+.top-navbar.more-left {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), rgba(0, 0, 0, 0.15));
+  mask-image: linear-gradient(to left, #000 calc(100% - 36px), rgba(0, 0, 0, 0.15));
+}
+.top-navbar.more-left.more-right {
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.15), #000 36px, #000 calc(100% - 36px), rgba(0, 0, 0, 0.15));
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.15), #000 36px, #000 calc(100% - 36px), rgba(0, 0, 0, 0.15));
 }
 
 /* Keep the top bar's three groups from sliding under one another */

@@ -661,6 +661,38 @@ class ToddlerApp {
         this.speakCurrentStoryScene();
       });
     }
+    this.bindNavbarScrollHint();
+  }
+
+  // On narrow screens the top bar scrolls sideways. Fade the edge that hides
+  // more buttons (sound, timer, child lock...) so a grown-up knows to swipe.
+  bindNavbarScrollHint() {
+    const bar = this.topNavbar;
+    if (!bar) return;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const max = bar.scrollWidth - bar.clientWidth;
+      const left = Math.abs(bar.scrollLeft);
+      bar.classList.toggle('more-left', max > 4 && left > 4);
+      bar.classList.toggle('more-right', max > 4 && left < max - 4);
+    };
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(update);
+      else setTimeout(update, 16);
+    };
+    this.updateNavbarScrollHint = schedule;
+    bar.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    if (typeof ResizeObserver === 'function') {
+      // Catches language switches and the timer pill appearing, which change the bar's width
+      const observer = new ResizeObserver(schedule);
+      observer.observe(bar);
+      Array.prototype.forEach.call(bar.children, function (child) { observer.observe(child); });
+    }
+    schedule();
   }
 
   // GENTLE SCREEN TIME MANAGER

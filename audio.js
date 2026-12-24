@@ -2667,9 +2667,14 @@ class ToddlerAudio {
       return;
     }
     var self = this;
+    // Whoever started the previous chant is replaced, not told "stopped"
+    this._aartiOnStop = null;
     this.stopAarti();
     this.ensureContext();
     this._aartiActive = true;
+    // Anything else that stops the music (mute, a voice recording) must tell the game,
+    // or its button stays on "Stop Aarti" with nothing playing
+    this._aartiOnStop = onCompleteCallback;
 
     var aarti = this.getAarti(aartiId);
     var melody = aarti.melody;
@@ -2690,6 +2695,7 @@ class ToddlerAudio {
       if (!self._aartiActive || self.isMuted) return;
 
       if (beatStep >= totalBeats) {
+        self._aartiOnStop = null;
         self.stopAarti();
         self.playTempleBell(880);
         self.playAartiChimes();
@@ -2747,6 +2753,8 @@ class ToddlerAudio {
   }
 
   stopAarti() {
+    var onStop = this._aartiOnStop;
+    this._aartiOnStop = null;
     this._aartiActive = false;
     if (this._aartiBeatInterval) {
       clearInterval(this._aartiBeatInterval);
@@ -2759,6 +2767,9 @@ class ToddlerAudio {
     this._speechSeq = (this._speechSeq || 0) + 1;
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    if (typeof onStop === 'function') {
+      try { onStop(); } catch (e) {}
     }
   }
 

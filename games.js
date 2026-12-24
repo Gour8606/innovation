@@ -202,6 +202,19 @@ const ToddlerRewards = {
     return true;
   },
 
+  // For moments when the game is about to speak its own line: the toast and jingle
+  // still show the new sticker, but no "New sticker!" voice is started, because the
+  // game's speech would cut it off after a syllable (and it would cut the game's).
+  awardQuietly: function(id) {
+    if (!this.unlock(id)) return false;
+    const sticker = this.stickers.find(function(s) { return s.id === id; });
+    if (sticker) {
+      this.showToast(sticker);
+      if (typeof window !== 'undefined' && window.toddlerAudio) window.toddlerAudio.playCelebration();
+    }
+    return true;
+  },
+
   // Saves the sticker at once, without the fanfare. Returns true if it is new.
   unlock: function(id) {
     const list = this.getUnlocked();
@@ -325,6 +338,12 @@ if (typeof module !== 'undefined' && module.exports) {
 // GAME PLAY KIT — shared building blocks for the question-and-answer games
 // ==========================================================================
 const GamePlayKit = {
+  // On-screen Hindi labels carry an English gloss in brackets ("वृक्षासन (Tree Pose)");
+  // the voice should say only the name
+  spoken: function(text) {
+    return String(text).replace(/\s*\([^)]*\)/g, '');
+  },
+
   lang: function() {
     return (typeof window !== 'undefined' && window.toddlerAudio && window.toddlerAudio.currentLanguage) ? window.toddlerAudio.currentLanguage : 'hi';
   },
@@ -899,7 +918,7 @@ class PeekabooGame {
             <button class="sound-card-btn" id="snd-deer" title="Vrindavan Deer (Mriga)">
               <span class="snd-icon">🦌</span>
               <span class="snd-label">${lang === 'hi' ? 'हिरण' : 'Deer'}</span>
-              <span class="snd-tag">${lang === 'hi' ? 'में-में!' : 'Bleat!'}</span>
+              <span class="snd-tag">${lang === 'hi' ? 'मृग पुकार!' : 'Deer call!'}</span>
             </button>
             <button class="sound-card-btn" id="snd-monkey" title="Playful Monkey (Vanar)">
               <span class="snd-icon">🐒</span>
@@ -909,7 +928,7 @@ class PeekabooGame {
             <button class="sound-card-btn" id="snd-goat" title="Gentle Goat (Bakri)">
               <span class="snd-icon">🐐</span>
               <span class="snd-label">${lang === 'hi' ? 'बकरी' : 'Goat'}</span>
-              <span class="snd-tag">${lang === 'hi' ? 'में-एँ!' : 'Meh-eh!'}</span>
+              <span class="snd-tag">${lang === 'hi' ? 'में-में!' : 'Meh-eh!'}</span>
             </button>
             <button class="sound-card-btn" id="snd-horse" title="Royal Horse (Ashwa)">
               <span class="snd-icon">🐴</span>
@@ -929,44 +948,44 @@ class PeekabooGame {
           <div class="peekaboo-spot" data-character="krishna" data-name="Bala Krishna">
             <div class="spot-inside">
               ${VedicAssets.balaKrishna}
-              <div class="animal-speech-bubble">Radhe Radhe!</div>
+              <div class="animal-speech-bubble">${lang === 'hi' ? 'राधे राधे!' : 'Radhe Radhe!'}</div>
             </div>
             <div class="spot-cover vedic-kunj">
               <div class="spot-icon">🦚</div>
-              <div class="spot-label">Nikunj Garden 🌺</div>
+              <div class="spot-label">${lang === 'hi' ? 'निकुंज वन 🌺' : 'Nikunj Garden 🌺'}</div>
             </div>
           </div>
 
           <div class="peekaboo-spot" data-character="cow" data-name="Gau Mata">
             <div class="spot-inside">
               ${VedicAssets.gauMata}
-              <div class="animal-speech-bubble">Hambaaa!</div>
+              <div class="animal-speech-bubble">${lang === 'hi' ? 'हम्बा!' : 'Hambaaa!'}</div>
             </div>
             <div class="spot-cover vedic-gaushala">
               <div class="spot-icon">🐮</div>
-              <div class="spot-label">Gau-Shala 🌾</div>
+              <div class="spot-label">${lang === 'hi' ? 'गौशाला 🌾' : 'Gau-Shala 🌾'}</div>
             </div>
           </div>
 
           <div class="peekaboo-spot" data-character="peacock" data-name="Mayur">
             <div class="spot-inside">
               ${VedicAssets.mayur}
-              <div class="animal-speech-bubble">Pee-hu!</div>
+              <div class="animal-speech-bubble">${lang === 'hi' ? 'पी-हू!' : 'Pee-hu!'}</div>
             </div>
             <div class="spot-cover vedic-kadamba">
               <div class="spot-icon">🌿</div>
-              <div class="spot-label">Kadamba Tree 🌳</div>
+              <div class="spot-label">${lang === 'hi' ? 'कदम्ब वृक्ष 🌳' : 'Kadamba Tree 🌳'}</div>
             </div>
           </div>
 
           <div class="peekaboo-spot" data-character="lotus" data-name="Divya Kamal">
             <div class="spot-inside">
               ${VedicAssets.kamal}
-              <div class="animal-speech-bubble">Sundar Kamal!</div>
+              <div class="animal-speech-bubble">${lang === 'hi' ? 'सुन्दर कमल!' : 'Sundar Kamal!'}</div>
             </div>
             <div class="spot-cover vedic-sarovar">
               <div class="spot-icon">🪷</div>
-              <div class="spot-label">Yamuna Sarovar 💧</div>
+              <div class="spot-label">${lang === 'hi' ? 'यमुना सरोवर 💧' : 'Yamuna Sarovar 💧'}</div>
             </div>
           </div>
         </div>
@@ -1108,7 +1127,7 @@ class PeekabooGame {
         e.preventDefault();
         sndParrot.classList.add('snd-hit');
         window.toddlerAudio.playShukaCall();
-        this.timers.later(() => window.toddlerAudio.speak({ hi: 'तोता! मिठू-मिठू!', en: 'Parrot! Mithu-mithu!' }), 500);
+        this.timers.later(() => window.toddlerAudio.speak({ hi: 'तोता! मिट्ठू-मिट्ठू!', en: 'Parrot! Mithu-mithu!' }), 500);
         this.timers.later(() => sndParrot.classList.remove('snd-hit'), 300);
       });
     }
@@ -1686,7 +1705,7 @@ class AartiGame {
   }
 
   singLabelFor(lang, isChanting) {
-    if (isChanting) return lang === 'hi' ? '⏹️ आरती रोकें (Stop Aarti)' : '⏹️ Stop Aarti';
+    if (isChanting) return lang === 'hi' ? '⏹️ आरती रोकें' : '⏹️ Stop Aarti';
     const title = this.currentAarti().title;
     return lang === 'hi' ? `🙏 आरती गाएं: ${title.hi}` : `🙏 Sing Aarti: ${title.en}`;
   }
@@ -2065,7 +2084,7 @@ class AartiGame {
 
   showerAltarPetals(emoji) {
     for (let i = 0; i < 12; i++) {
-      setTimeout(() => {
+      this.timers.later(() => {
         const petal = document.createElement('div');
         petal.className = 'confetti-star';
         petal.textContent = emoji;
@@ -2232,6 +2251,9 @@ class ShapeMatchGame {
         isDragging = false;
         startX = e.clientX;
         startY = e.clientY;
+        // Only the finger that picked the card up may move or drop it: a resting
+        // palm or a second finger used to yank the card away and count as a miss
+        const dragPointerId = e.pointerId;
         const id = card.dataset.shapeId;
         const ownTarget = this.container.querySelector(`.target-slot[data-shape-id="${id}"]`);
 
@@ -2243,6 +2265,7 @@ class ShapeMatchGame {
         };
 
         const onPointerMove = (ev) => {
+          if (ev.pointerId !== dragPointerId) return;
           const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
           if (dist > 8) {
             isDragging = true;
@@ -2256,6 +2279,7 @@ class ShapeMatchGame {
         };
 
         const onPointerUp = (ev) => {
+          if (ev.pointerId !== dragPointerId) return;
           this.detachDragListeners();
           card.classList.remove('is-dragging');
           card.style.transform = '';
@@ -2349,6 +2373,8 @@ class ShapeMatchGame {
       dot.classList.toggle('is-done', idx < this.matchedCount);
       dot.classList.toggle('is-current', idx === this.matchedCount);
     });
+    const progress = this.container.querySelector('.round-progress');
+    if (progress && progress.hasAttribute('aria-label')) progress.setAttribute('aria-label', this.matchedCount + ' / ' + total);
 
     if (this.matchedCount >= total) {
       this.timers.later(() => this.triggerRoundCelebration(), 500);
@@ -2364,7 +2390,7 @@ class ShapeMatchGame {
     }, 600);
 
     for (let i = 0; i < 30; i++) {
-      setTimeout(() => {
+      this.timers.later(() => {
         const c = document.createElement('div');
         c.className = 'confetti-star';
         c.textContent = ['🪷', '🦚', '🪔', '🌼', '✨', '🍯'][Math.floor(Math.random() * 6)];
@@ -2966,7 +2992,7 @@ class ShringarGame {
     if (avatar) avatar.classList.add('avatar-celebrate');
 
     for (let i = 0; i < 35; i++) {
-      setTimeout(() => {
+      this.timers.later(() => {
         const p = document.createElement('div');
         p.className = 'confetti-star';
         p.textContent = ['👑', '🦚', '🪈', '🪷', '✨', '🍯', '🌼'][Math.floor(Math.random() * 7)];
@@ -3333,7 +3359,7 @@ class AksharaGame {
         });
       }
       if (window.ToddlerRewards) {
-        window.ToddlerRewards.award('akshara_vidya');
+        window.ToddlerRewards.awardQuietly('akshara_vidya');
       }
       CelebrationPetalShower.shower();
       this.timers.later(() => {
@@ -3504,6 +3530,8 @@ class AksharaGame {
         const newMode = btn.dataset.mode;
         if (newMode && newMode !== this.mode) {
           if (window.toddlerAudio) window.toddlerAudio.triggerHaptic('medium');
+          // Drop any pending "next quiz question" so it cannot fire into the new tab
+          this.timers.clear();
           this.mode = newMode;
           this.currentIndex = 0;
           if (newMode === 'quiz') {
@@ -3611,7 +3639,9 @@ class AksharaGame {
   // Handle language switch instantly without losing place
   onLanguageChange(newLang) {
     if (this.mode === 'quiz') {
-      // The quiz stays a quiz; it just asks afresh from the other alphabet
+      // The quiz stays a quiz; it just asks afresh from the other alphabet.
+      // A "next question" timer from an answer just given must not swap it again.
+      this.timers.clear();
       this.prepareQuizRound();
       this.render();
       this.timers.later(() => this.speakQuizPrompt(), 900);
@@ -3746,7 +3776,7 @@ class AksharaGame {
     if (wordEl) wordEl.textContent = item.name[lang] || item.name.en;
     // The sticker is for exploring a letter, not for the card the game shows by itself on opening
     if (shouldVocalize !== false && window.ToddlerRewards) {
-      window.ToddlerRewards.award('akshara_vidya');
+      window.ToddlerRewards.awardQuietly('akshara_vidya');
     }
     if (sanskritEl) sanskritEl.textContent = item.sanskrit || '';
 
@@ -3806,10 +3836,18 @@ class AksharaGame {
       b.classList.toggle('active', bIdx === idx);
     });
 
-    // Scroll active key into view
+    // Centre the active key in its strip (sideways only: scrolling the key into view also moved the whole page on short screens)
     const activeBtn = this.container.querySelector(`.akshara-key-btn[data-idx="${idx}"]`);
-    if (activeBtn && activeBtn.scrollIntoView) {
-      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    const keyStrip = activeBtn ? activeBtn.parentElement : null;
+    if (keyStrip && typeof keyStrip.scrollTo === 'function') {
+      const stripBox = keyStrip.getBoundingClientRect();
+      const keyBox = activeBtn.getBoundingClientRect();
+      const target = keyStrip.scrollLeft + (keyBox.left - stripBox.left) - (stripBox.width - keyBox.width) / 2;
+      try {
+        keyStrip.scrollTo({ left: target, behavior: 'smooth' });
+      } catch (e) {
+        keyStrip.scrollLeft = target;
+      }
     }
 
     // Audio, Speech & Haptic (Clear phonics voice-over first, then contextual real-world sound only if relevant)
@@ -3820,6 +3858,10 @@ class AksharaGame {
       const finishSpeaking = () => {
         if (card) card.classList.remove('is-speaking');
       };
+      // Speech that gets interrupted (a counter orb, the help button) never calls back,
+      // which left the card pulsing for good: stop the pulse after a while regardless
+      if (this._speakingPulseTimer) clearTimeout(this._speakingPulseTimer);
+      this._speakingPulseTimer = this.timers.later(finishSpeaking, 6000);
 
       if (isNumMode) {
         window.toddlerAudio.speakNumber(item.char, item, finishSpeaking);
@@ -3879,7 +3921,11 @@ class AksharaGame {
       const list = this.getActiveList();
       const upper = key.toUpperCase();
       let foundIdx = -1;
-      for (let i = 0; i < list.length; i++) {
+      // Several Hindi letters share one Latin key (अ आ ऐ on "A"): search from the card
+      // after the current one, so pressing the key again steps through all of them
+      const from = (typeof this.currentIndex === 'number' && this.currentIndex >= 0) ? this.currentIndex : -1;
+      for (let n = 1; n <= list.length; n++) {
+        const i = (from + n) % list.length;
         if ((list[i].char && list[i].char.toUpperCase() === upper) ||
             (list[i].key && list[i].key.toUpperCase() === upper)) {
           foundIdx = i;
@@ -3977,10 +4023,8 @@ class PrakritiGame {
     this.bindPrakritiEvents();
     if (window.toddlerAudio) {
       window.toddlerAudio.playTempleBell(880);
-      window.toddlerAudio.speak({
-        hi: "तुलसी सेवा और पुष्प रंग संगम! तुलसी जी को सींचें और रंगीन फूलों को टोकरी में रखें!",
-        en: "Prakriti Care! Water holy Tulsi and sort sacred flowers by color into matching baskets!"
-      });
+      // No spoken intro here: the app speaks this game's guidance 350 ms after it opens,
+      // which cut an intro off after its first syllable
     }
   }
 
@@ -4153,7 +4197,7 @@ class PrakritiGame {
     }
 
     if (window.ToddlerRewards) {
-      window.ToddlerRewards.award('tulsi_mitra');
+      window.ToddlerRewards.awardQuietly('tulsi_mitra');
     }
 
     if (action === 'water') {
@@ -4256,10 +4300,6 @@ class PrakritiGame {
       this.sortedCount++;
       this.selectedFlowerIndex = null;
 
-      if (basketSlot) {
-        basketSlot.classList.add('basket-correct-pop');
-        this.timers.later(() => basketSlot.classList.remove('basket-correct-pop'), 600);
-      }
 
       if (window.toddlerAudio) {
         window.toddlerAudio.playTempleBell(1046.5);
@@ -4277,6 +4317,9 @@ class PrakritiGame {
       // Redraw so the sorted flower leaves the meadow and the counter moves on
       this.render();
       this.bindPrakritiEvents();
+      // The pop goes on the redrawn basket (the one tapped was just replaced)
+      const poppedSlot = this.container.querySelector('#basket-' + categoryId);
+      if (poppedSlot) poppedSlot.classList.add('basket-correct-pop');
 
       // Check for completion
       if (this.sortedCount >= this.totalToCollect) {
@@ -4453,10 +4496,8 @@ class DhyanaGame {
       } else {
         window.toddlerAudio.playTempleBell(880);
       }
-      window.toddlerAudio.speak({
-        hi: "ध्यान और शांत श्वास! कमल के साथ गहरी सांस लें और भावनाएं पहचानें!",
-        en: "Mindfulness and Deep Breath! Breathe gently with the lotus and explore sacred emotions!"
-      });
+      // No spoken intro here: the app speaks this game's guidance 350 ms after it opens,
+      // which cut an intro off after its first syllable
     }
   }
 
@@ -4713,13 +4754,13 @@ class DhyanaGame {
         }
         if (p.name === 'out') {
           if (cue) cue.textContent = (lang === 'hi' ? 'भ्रामरी गुंजन: म्-म्-म्... 🐝' : 'Humming Breath: Mmm... 🐝');
-          if (window.toddlerAudio && !window.toddlerAudio.isMuted) {
+          if (window.toddlerAudio && !window.toddlerAudio.isMuted && !document.hidden) {
             window.toddlerAudio.playBhramariHum(3.2);
           }
         }
       } else {
-        // Subtle soft audio cue on breath phase
-        if (window.toddlerAudio && !window.toddlerAudio.isMuted) {
+        // Subtle soft audio cue on breath phase (silent while the tab or app is in the background)
+        if (window.toddlerAudio && !window.toddlerAudio.isMuted && !document.hidden) {
           if (p.name === 'in') {
             window.toddlerAudio.playBansuri(392.0); // Gentle Pa
           } else if (p.name === 'out') {
@@ -4737,7 +4778,7 @@ class DhyanaGame {
       phaseIndex = (phaseIndex + 1) % phases.length;
       this.breathCycleTimer = this.timers.later(() => {
         // A breath is complete when its exhale ends; three calm breaths earn the sticker
-        if (cur.name === 'out') {
+        if (cur.name === 'out' && !document.hidden) {
           this.breathsDone = (this.breathsDone || 0) + 1;
           this.updateBreathDots();
           if (this.breathsDone === 3) {
@@ -4843,10 +4884,8 @@ class MatkiTowerGame {
     this.render();
     if (window.toddlerAudio) {
       window.toddlerAudio.playTempleBell(880);
-      window.toddlerAudio.speak({
-        hi: "कान्हा की माखन मटकी! सबसे बड़े मटके से शुरू करके मटकी का शिखर बनाएं!",
-        en: "Gopala's Butter Pot Tower! Build the tower by placing the largest pot at the bottom!"
-      });
+      // No spoken intro here: the app speaks this game's guidance 350 ms after it opens,
+      // which cut an intro off after its first syllable
     }
   }
 
@@ -4884,7 +4923,7 @@ class MatkiTowerGame {
               ${this.stacked.slice().reverse().map(pot => {
                 const title = pot.title[lang] || pot.title.en;
                 return `
-                  <div class="stacked-pot-item pot-snap-in" style="width: ${pot.widthPx}px;" title="${title}">
+                  <div class="stacked-pot-item ${pot.id === this.justStackedId ? 'pot-snap-in' : ''}" style="width: ${pot.widthPx}px;" title="${title}">
                     ${VedicAssets.decoratedMatka || '🏺'}
                     <span class="pot-size-label">${lang === 'hi' ? pot.tagHi : pot.tag}</span>
                   </div>
@@ -5002,6 +5041,9 @@ class MatkiTowerGame {
       this.stacked.push(chosenPot);
       this.unstacked.splice(potIndex, 1);
       this.hints.reset();
+      // Only the pot just placed drops in; the rest of the tower stays put on redraws
+      this.justStackedId = chosenPot.id;
+      this.timers.later(() => { if (this.justStackedId === chosenPot.id) this.justStackedId = null; }, 700);
 
       // Play musical note
       if (window.toddlerAudio) {
@@ -5019,7 +5061,7 @@ class MatkiTowerGame {
         this.isCompleted = true;
         this.completedAt = Date.now();
         if (window.ToddlerRewards) {
-          window.ToddlerRewards.award('matki_shikhar');
+          window.ToddlerRewards.awardQuietly('matki_shikhar');
         }
         this.render();
 
@@ -5201,10 +5243,8 @@ class PanchaBhutaGame {
     this.bindBhutaEvents();
     if (window.toddlerAudio) {
       window.toddlerAudio.playTempleBell(880);
-      window.toddlerAudio.speak({
-        hi: "पंच महाभूत दर्शन! पृथ्वी, जल, अग्नि, वायु और आकाश का आदर करें!",
-        en: "The Five Sacred Elements! Discover Earth, Water, Fire, Air and Space in harmony!"
-      });
+      // No spoken intro here: the app speaks this game's guidance 350 ms after it opens,
+      // which cut an intro off after its first syllable
     }
   }
 
@@ -5342,6 +5382,7 @@ class UtsavaGame {
     this.timers = new GameTimers();
     this.currentFestivalId = 'janmashtami';
     this.diwaliLitCount = 0;
+    this.diwaliLit = {}; // which of the five lamps are lit
     this.mashStep = 0;
     this.petalShower = (typeof CelebrationPetalShower !== 'undefined') ? new CelebrationPetalShower() : null;
 
@@ -5399,10 +5440,8 @@ class UtsavaGame {
     this.bindUtsavaEvents();
     if (window.toddlerAudio) {
       window.toddlerAudio.playTempleBell(880);
-      window.toddlerAudio.speak({
-        hi: "भारत के दिव्य उत्सव! कान्हा का झूला झुलाएं और फूलों की होली खेलें!",
-        en: "Festivals of India! Gently rock Kanha's swing and celebrate with fragrant flowers!"
-      });
+      // No spoken intro here: the app speaks this game's guidance 350 ms after it opens,
+      // which cut an intro off after its first syllable
     }
   }
 
@@ -5491,11 +5530,11 @@ class UtsavaGame {
       return `
         <div class="diwali-temple-courtyard" id="diwali-courtyard" title="Tap diyas to illuminate them">
           <div class="diwali-diyas-row">
-            <button class="diwali-diya-tap ${this.diwaliLitCount >= 1 ? 'diya-lit' : ''}" data-index="1">🪔</button>
-            <button class="diwali-diya-tap ${this.diwaliLitCount >= 2 ? 'diya-lit' : ''}" data-index="2">🪔</button>
-            <button class="diwali-diya-tap ${this.diwaliLitCount >= 3 ? 'diya-lit' : ''}" data-index="3">🪔</button>
-            <button class="diwali-diya-tap ${this.diwaliLitCount >= 4 ? 'diya-lit' : ''}" data-index="4">🪔</button>
-            <button class="diwali-diya-tap ${this.diwaliLitCount >= 5 ? 'diya-lit' : ''}" data-index="5">🪔</button>
+            <button class="diwali-diya-tap ${this.diwaliLit[1] ? 'diya-lit' : ''}" data-index="1" aria-label="${GamePlayKit.lang() === 'hi' ? 'दीपक' : 'Diya'} 1" aria-pressed="${this.diwaliLit[1] ? 'true' : 'false'}">🪔</button>
+            <button class="diwali-diya-tap ${this.diwaliLit[2] ? 'diya-lit' : ''}" data-index="2" aria-label="${GamePlayKit.lang() === 'hi' ? 'दीपक' : 'Diya'} 2" aria-pressed="${this.diwaliLit[2] ? 'true' : 'false'}">🪔</button>
+            <button class="diwali-diya-tap ${this.diwaliLit[3] ? 'diya-lit' : ''}" data-index="3" aria-label="${GamePlayKit.lang() === 'hi' ? 'दीपक' : 'Diya'} 3" aria-pressed="${this.diwaliLit[3] ? 'true' : 'false'}">🪔</button>
+            <button class="diwali-diya-tap ${this.diwaliLit[4] ? 'diya-lit' : ''}" data-index="4" aria-label="${GamePlayKit.lang() === 'hi' ? 'दीपक' : 'Diya'} 4" aria-pressed="${this.diwaliLit[4] ? 'true' : 'false'}">🪔</button>
+            <button class="diwali-diya-tap ${this.diwaliLit[5] ? 'diya-lit' : ''}" data-index="5" aria-label="${GamePlayKit.lang() === 'hi' ? 'दीपक' : 'Diya'} 5" aria-pressed="${this.diwaliLit[5] ? 'true' : 'false'}">🪔</button>
           </div>
           <span class="diwali-glow-text">${this.diwaliLitCount}/5 ${GamePlayKit.lang() === 'hi' ? 'दीप प्रज्वलित' : 'lamps lit'}</span>
         </div>
@@ -5544,7 +5583,9 @@ class UtsavaGame {
     if (visualWrap) {
       visualWrap.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        this.triggerFestivalAction();
+        // On Diwali the lamp that was touched is the one that lights
+        const diya = e.target && e.target.closest ? e.target.closest('.diwali-diya-tap') : null;
+        this.triggerFestivalAction(diya ? parseInt(diya.dataset.index, 10) : 0);
       });
     }
   }
@@ -5566,13 +5607,13 @@ class UtsavaGame {
     }
   }
 
-  triggerFestivalAction() {
+  triggerFestivalAction(diyaIndex) {
     const festId = this.currentFestivalId;
     // The sticker is for celebrating two different festivals
     if (!this.festivalsCelebrated) this.festivalsCelebrated = {};
     this.festivalsCelebrated[festId] = true;
     if (Object.keys(this.festivalsCelebrated).length >= 2 && window.ToddlerRewards) {
-      window.ToddlerRewards.award('utsav_ananda');
+      window.ToddlerRewards.awardQuietly('utsav_ananda');
     }
 
     if (festId === 'janmashtami') {
@@ -5616,7 +5657,14 @@ class UtsavaGame {
         if (window.toddlerAudio) window.toddlerAudio.playAartiChimes();
         return;
       }
-      this.diwaliLitCount = (this.diwaliLitCount % 5) + 1;
+      if (this.diwaliLitCount >= 5) this.diwaliLit = {}; // a new evening: start again
+      // Light the lamp that was touched; a key press or a tap elsewhere lights the next unlit one
+      let lightIdx = (diyaIndex >= 1 && diyaIndex <= 5 && !this.diwaliLit[diyaIndex]) ? diyaIndex : 0;
+      for (let d = 1; d <= 5 && !lightIdx; d++) {
+        if (!this.diwaliLit[d]) lightIdx = d;
+      }
+      this.diwaliLit[lightIdx] = true;
+      this.diwaliLitCount = Object.keys(this.diwaliLit).length;
       if (this.diwaliLitCount === 5) this.diwaliAllLitAt = Date.now();
       this.render();
       this.bindUtsavaEvents();
@@ -5816,10 +5864,8 @@ class VadyaGame {
     this.bindVadyaEvents();
     if (window.toddlerAudio) {
       window.toddlerAudio.playTempleBell(880);
-      window.toddlerAudio.speak({
-        hi: "भारतीय वाद्य संगीत! वीणा, मृदंग, बांसुरी और मंजीरा बजाएं!",
-        en: "Indian Classical & Sacred Instruments! Tap to play the Veena, Mridangam, Bansuri and Manjira!"
-      });
+      // No spoken intro here: the app speaks this game's guidance 350 ms after it opens,
+      // which cut an intro off after its first syllable
     }
   }
 
@@ -5963,7 +6009,7 @@ class VadyaGame {
     if (!this.instrumentsPlayed) this.instrumentsPlayed = {};
     this.instrumentsPlayed[inst.id] = true;
     if (Object.keys(this.instrumentsPlayed).length >= 3 && window.ToddlerRewards) {
-      window.ToddlerRewards.award('naad_brahma');
+      window.ToddlerRewards.awardQuietly('naad_brahma');
     }
   }
 
@@ -6238,8 +6284,12 @@ class DinacharyaGame {
       card.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         const idx = parseInt(card.dataset.idx, 10);
+        // A correct tap removes that card and the rest slide over: the second half
+        // of a toddler's double-tap would land on a neighbour and count as a mistake
+        if (Date.now() - (this.lastCorrectAt || 0) < 450) return;
         if (idx === this.currentStep) {
           const st = this.steps[idx];
+          this.lastCorrectAt = Date.now();
           this.currentStep++;
           this.hints.reset();
           const allDone = this.currentStep >= this.steps.length;
@@ -6466,7 +6516,7 @@ class HabitatGame {
           if (window.toddlerAudio) {
             window.toddlerAudio.triggerHaptic('light');
             window.toddlerAudio.speak({
-              hi: 'फिर से सोचें! ' + creature.name.hi + ' कहाँ रहता है?',
+              hi: 'फिर से सोचें! ' + creature.name.hi + ' का घर कहाँ है?',
               en: 'Try again! Where does ' + creature.name.en + ' live?'
             });
           }
@@ -6526,7 +6576,7 @@ class BalaYogaGame {
   openingPrompt() {
     const pose = this.poses[this.poseIdx];
     if (!pose) return null;
-    return { hi: pose.name.hi + '! ' + pose.cue.hi, en: pose.name.en + '! ' + pose.cue.en };
+    return { hi: GamePlayKit.spoken(pose.name.hi) + '! ' + pose.cue.hi, en: pose.name.en + '! ' + pose.cue.en };
   }
 
   stop() {
@@ -6557,7 +6607,7 @@ class BalaYogaGame {
     else window.toddlerAudio.playOmChant();
     this.timers.later(() => {
       if (window.toddlerAudio) {
-        window.toddlerAudio.speak((pose.name[lang] || pose.name.en) + '! ' + (pose.cue[lang] || pose.cue.en));
+        window.toddlerAudio.speak({ hi: GamePlayKit.spoken(pose.name.hi) + '! ' + pose.cue.hi, en: pose.name.en + '! ' + pose.cue.en });
       }
     }, 650);
   }
@@ -6594,6 +6644,21 @@ class BalaYogaGame {
       </div>
     `;
     this.bindEvents();
+  }
+
+  // A language switch redraws the stage, so a hold in progress is abandoned cleanly;
+  // otherwise the button looked idle but ignored taps until the old hold ran out
+  onLanguageChange() {
+    this.timers.clear();
+    this.holding = false;
+    if (this.doneCount() >= this.poses.length) {
+      this.done = {};
+      this.poses = this.buildRound();
+      this.poseIdx = 0;
+    } else if (this.poses[this.poseIdx] && this.done[this.poses[this.poseIdx].id]) {
+      this.poseIdx = this.nextUndonePose();
+    }
+    this.render();
   }
 
   // Hold the pose for three slow breaths: each breath lights a dot and is counted aloud
@@ -6717,7 +6782,7 @@ class RituChakraGame {
   // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
   openingPrompt() {
     const s = this.seasons[this.activeIdx];
-    return { hi: s.name.hi + '! ' + s.desc.hi, en: s.name.en + '! ' + s.desc.en };
+    return { hi: GamePlayKit.spoken(s.name.hi) + '! ' + s.desc.hi, en: s.name.en + '! ' + s.desc.en };
   }
 
   stop() {
@@ -6742,7 +6807,7 @@ class RituChakraGame {
 
     this.timers.later(() => {
       if (window.toddlerAudio) {
-        window.toddlerAudio.speak((s.name[lang] || s.name.en) + '! ' + (s.desc[lang] || s.desc.en));
+        window.toddlerAudio.speak({ hi: GamePlayKit.spoken(s.name.hi) + '! ' + s.desc.hi, en: s.name.en + '! ' + s.desc.en });
       }
     }, 650);
   }
@@ -7154,7 +7219,7 @@ class SanskaraValuesGame {
             this.prepareQuestion();
             this.render();
             this.timers.later(() => this.speakScenario(), 300);
-          }, isRoundEnd ? 7200 : 3200);
+          }, isRoundEnd ? 7200 : 4800); // long enough for the praise line to finish before the next story
         } else {
           btn.classList.add('pattern-nudge');
           this.timers.later(() => btn.classList.remove('pattern-nudge'), 500);
@@ -7295,7 +7360,7 @@ class MandirBuilderGame {
           if (window.toddlerAudio && nextPart) {
             window.toddlerAudio.triggerHaptic('light');
             window.toddlerAudio.speak(this.hints.shouldHint()
-              ? { hi: 'पहले ' + GamePlayKit.stripNumber(nextPart.label.hi) + ' लगाएं!', en: 'First place the ' + GamePlayKit.stripNumber(nextPart.label.en) + '!' }
+              ? { hi: 'पहले ' + GamePlayKit.spoken(GamePlayKit.stripNumber(nextPart.label.hi)) + ' लगाएं!', en: 'First place the ' + GamePlayKit.stripNumber(nextPart.label.en) + '!' }
               : { hi: 'अभी नहीं! इसके नीचे क्या आएगा?', en: 'Not yet! What goes underneath it?' });
           }
         }
@@ -7343,13 +7408,13 @@ class PhalGintiGame {
     // Each question draws its count from a wider band, so a round climbs gently
     this.bands = [[1, 3], [1, 4], [2, 6], [3, 7], [5, 9]];
     this.fruits = [
-      { icon: '🥭', name: { hi: 'आम', en: 'mangoes' } },
-      { icon: '🍌', name: { hi: 'केले', en: 'bananas' } },
-      { icon: '🍎', name: { hi: 'सेब', en: 'apples' } },
-      { icon: '🍊', name: { hi: 'संतरे', en: 'oranges' } },
-      { icon: '🥥', name: { hi: 'नारियल', en: 'coconuts' } },
-      { icon: '🍇', name: { hi: 'अंगूर के गुच्छे', en: 'bunches of grapes' } },
-      { icon: '🍐', name: { hi: 'नाशपाती', en: 'pears' } }
+      { icon: '🥭', name: { hi: 'आम', en: 'mangoes' }, one: { hi: 'आम', en: 'mango' } },
+      { icon: '🍌', name: { hi: 'केले', en: 'bananas' }, one: { hi: 'केला', en: 'banana' } },
+      { icon: '🍎', name: { hi: 'सेब', en: 'apples' }, one: { hi: 'सेब', en: 'apple' } },
+      { icon: '🍊', name: { hi: 'संतरे', en: 'oranges' }, one: { hi: 'संतरा', en: 'orange' } },
+      { icon: '🥥', name: { hi: 'नारियल', en: 'coconuts' }, one: { hi: 'नारियल', en: 'coconut' } },
+      { icon: '🍇', name: { hi: 'अंगूर के गुच्छे', en: 'bunches of grapes' }, one: { hi: 'अंगूर का गुच्छा', en: 'bunch of grapes' } },
+      { icon: '🍐', name: { hi: 'नाशपाती', en: 'pears' }, one: { hi: 'नाशपाती', en: 'pear' } }
     ];
     this.numberWords = {
       hi: ['शून्य', 'एक', 'दो', 'तीन', 'चार', 'पाँच', 'छह', 'सात', 'आठ', 'नौ'],
@@ -7483,10 +7548,12 @@ class PhalGintiGame {
       const plate = this.container.querySelector('.ginti-plate');
       if (plate) plate.classList.add('is-solved');
       if (window.toddlerAudio) {
+        // "one mango", not "one mangoes"
+        const fruitName = n === 1 && q.fruit.one ? q.fruit.one : q.fruit.name;
         window.toddlerAudio.triggerHaptic('celebration');
         window.toddlerAudio.speak({
-          hi: 'बिल्कुल सही! ' + this.numberWords.hi[n] + ' ' + q.fruit.name.hi + '!',
-          en: 'That\'s right! ' + this.numberWords.en[n] + ' ' + q.fruit.name.en + '!'
+          hi: 'बिल्कुल सही! ' + this.numberWords.hi[n] + ' ' + fruitName.hi + '!',
+          en: 'That\'s right! ' + this.numberWords.en[n] + ' ' + fruitName.en + '!'
         });
       }
       CelebrationPetalShower.shower();
@@ -7516,6 +7583,13 @@ class PhalGintiGame {
         const right = this.container.querySelector(`.ginti-choice-btn[data-num="${q.count}"]`);
         if (right) right.classList.add('hint-glow');
       }
+      // "Count again" needs uncounted fruits: clear the count so every fruit can be tapped afresh
+      this.countedOrder = [];
+      this.container.querySelectorAll('.ginti-fruit').forEach((b) => {
+        b.classList.remove('is-counted');
+        const badge = b.querySelector('.ginti-fruit-badge');
+        if (badge) badge.textContent = '';
+      });
       if (window.toddlerAudio) {
         window.toddlerAudio.triggerHaptic('light');
         window.toddlerAudio.speak({
@@ -7685,7 +7759,7 @@ class ChhayaGame {
         this.render();
         // A child who cannot read the header still hears what to look for
         this.timers.later(() => this.askQuestion(), 250);
-      }, isRoundEnd ? 6200 : 2600);
+      }, isRoundEnd ? 6200 : 3400);
     } else {
       if (btn) {
         btn.classList.add('pattern-nudge');
@@ -7824,6 +7898,9 @@ class SmritiGame {
     btn.classList.remove('hint-glow');
     const face = btn.querySelector('.smriti-card-face');
     if (face) face.textContent = up ? this.cards[idx].symbol.icon : '🌼';
+    const lang = GamePlayKit.lang();
+    const name = this.cards[idx].symbol.name;
+    btn.setAttribute('aria-label', up ? (name[lang] || name.en) : (lang === 'hi' ? 'बन्द पत्ता' : 'Hidden card'));
   }
 
   flip(idx) {
@@ -7842,6 +7919,9 @@ class SmritiGame {
       }
       return;
     }
+
+    // The hint pointed at the first card's partner; it must not linger into the next turn
+    this.container.querySelectorAll('.smriti-card.hint-glow').forEach((b) => b.classList.remove('hint-glow'));
 
     const first = this.flipped[0];
     const second = this.flipped[1];

@@ -477,6 +477,7 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   // Stickers in the open-ended games are earned by doing the activity, not by the first touch
   ['bansuri_vadak', 'rangoli_shilpi', 'pancha_bhuta', 'utsav_ananda', 'naad_brahma'].forEach((id) => {
     let at = gamesCode.indexOf("award('" + id + "')");
+    if (at === -1) at = gamesCode.indexOf("awardQuietly('" + id + "')");
     if (at === -1) at = gamesCode.indexOf("finishRound(this.timers, '" + id + "'");
     const guard = gamesCode.slice(at - 170, at);
     assert(at !== -1 && />= (?:\d|this\.\w+\.length)/.test(guard), `Sticker '${id}' needs more than a single touch`);
@@ -702,11 +703,22 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   const stickerIds = G.ToddlerRewards.stickers.map((s) => s.id);
   assert(stickerIds.length === allGames.length && new Set(stickerIds).size === stickerIds.length, `Sticker album has one unique sticker per game (${stickerIds.length})`);
   const awarded = {};
-  (gamesCode.match(/(?:ToddlerRewards\.award\(|celebrateRound\(|finishRound\(this\.\w+, )'(\w+)'/g) || []).forEach((m) => { awarded[m.split("'")[1]] = true; });
+  (gamesCode.match(/(?:ToddlerRewards\.award(?:Quietly)?\(|celebrateRound\(|finishRound\(this\.\w+, )'(\w+)'/g) || []).forEach((m) => { awarded[m.split("'")[1]] = true; });
   const unreachable = stickerIds.filter((id) => !awarded[id]);
   const unknown = Object.keys(awarded).filter((id) => stickerIds.indexOf(id) === -1);
   assert(unreachable.length === 0 && unknown.length === 0, `Every sticker can be earned and every award names a real sticker (${unreachable.concat(unknown).join(', ') || 'ok'})`);
   assert(G.ToddlerRewards.stickers.every((s) => s.title.hi && s.title.en && s.desc.hi && s.desc.en && s.icon), 'Every sticker has an icon and bilingual title and description');
+
+  // v5.13 regressions
+  assert(G.GamePlayKit.spoken('वृक्षासन (Tree Pose)') === 'वृक्षासन' && G.GamePlayKit.spoken('वसन्त ऋतु (Spring)! फूल') === 'वसन्त ऋतु! फूल', 'Hindi speech drops the English gloss in brackets');
+  const gintiWrong = gamesCode.slice(gamesCode.indexOf("hi: 'फिर से गिनें!") - 700, gamesCode.indexOf("hi: 'फिर से गिनें!"));
+  assert(/this\.countedOrder = \[\];/.test(gintiWrong), 'Phal Ginti: a wrong answer clears the count so the fruits can be counted again');
+  assert(new G.PhalGintiGame({}).fruits.every((f) => f.one && f.one.hi && f.one.en && f.one.en !== f.name.en), 'Phal Ginti: every fruit has a singular name for a count of one');
+  assert(/ev\.pointerId !== dragPointerId/.test(gamesCode), 'Pushparchana: only the finger that picked a card up can move or drop it');
+  assert(/_aartiOnStop/.test(audioCode) && /if \(typeof onStop === 'function'\)/.test(audioCode), 'Aarti: stopping the music from outside (mute) tells the game');
+  assert(typeof G.ToddlerRewards.awardQuietly === 'function', 'Stickers can be awarded without a voice line that the game would cut off');
+  assert(!/scrollIntoView/.test(gamesCode), 'Games never scroll the whole page to reveal a control');
+  assert(/this\.diwaliLit\[lightIdx\] = true/.test(gamesCode), 'Diwali: the lamp that is tapped is the one that lights');
 
   // The eight rewritten games must cancel their timers when the child leaves
   ['PatternMalaGame', 'DinacharyaGame', 'HabitatGame', 'BalaYogaGame', 'RituChakraGame', 'KolamSymmetryGame', 'SanskaraValuesGame', 'MandirBuilderGame', 'PhalGintiGame', 'ChhayaGame', 'SmritiGame'].forEach((name) => {
