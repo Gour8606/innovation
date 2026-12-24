@@ -7334,3 +7334,28 @@ p {
   .tab-icon, .tab-btn.active .tab-icon { width: 72px; height: 72px; font-size: 2.6rem; }
   .tab-text { font-size: 0.95rem; }
 }
+
+/* Fullscreen: a short note for the grown-up on whether the system keys are locked */
+.fullscreen-lock-notice {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 10001;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 18px;
+  border-radius: 18px;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: #FFFFFF;
+  background: #166534;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.fullscreen-lock-notice.is-partial { background: #9A3412; }
+.fullscreen-lock-notice.fade-out { opacity: 0; }

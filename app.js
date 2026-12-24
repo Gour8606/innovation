@@ -215,6 +215,7 @@ class ToddlerApp {
     this.bindModalDismissal();
     this.bindModalFocus();
     this.bindFullscreenState();
+    this.bindFullscreenGuard();
     this.bindVoiceGuidance();
     this.registerServiceWorker();
     this.resetInactivityGuidanceTimer();
@@ -996,7 +997,8 @@ class ToddlerApp {
   // BABY MASH ANY-KEY LISTENER
   bindBabyMashKeyboard() {
     window.addEventListener('keydown', (e) => {
-      const isFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      // Fullscreen by the ⛶ button, by F11, or as an installed fullscreen app
+      const isFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement) || this.isKioskFullscreen();
 
       // Prevent browser default behaviors that confuse toddlers
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Backspace', 'Enter'].includes(e.code)) {
@@ -2075,6 +2077,8 @@ class ToddlerApp {
       if (!isFull) {
         const request = root.requestFullscreen || root.webkitRequestFullscreen;
         if (!request) return;
+        // Ask for the keys first, so they are already locked when fullscreen begins
+        this.syncKeyboardLock(true);
         const result = request.call(root);
         if (result && typeof result.catch === 'function') {
           result.catch((err) => console.warn('Fullscreen request error:', err));
@@ -2102,6 +2106,14 @@ class ToddlerApp {
       this.fullscreenBtn.textContent = isFull ? '✖' : '⛶';
       this.fullscreenBtn.title = isFull ? 'Exit Fullscreen' : 'Toggle Fullscreen';
       this.syncKeyboardLock(isFull);
+      if (isFull) {
+        this.armHistoryTrap();
+        // Give the lock a moment to be granted, then tell the grown-up what is and is not locked
+        setTimeout(() => this.showFullscreenLockNotice(), 700);
+      } else {
+        // Leaving on purpose: do not jump straight back in while the window is still in F11 mode
+        this.kioskUpgradeSuppressed = true;
+      }
     };
     document.addEventListener('fullscreenchange', sync);
     document.addEventListener('webkitfullscreenchange', sync);
@@ -2114,12 +2126,123 @@ class ToddlerApp {
   // manage. Released whenever fullscreen ends, however it ends.
   syncKeyboardLock(isFull) {
     const kb = navigator.keyboard;
-    if (!kb || typeof kb.lock !== 'function') return;
+    if (!kb || typeof kb.lock !== 'function') {
+      this.keyboardLockActive = false;
+      return;
+    }
     if (isFull) {
-      kb.lock().catch(() => {});
+      kb.lock().then(() => { this.keyboardLockActive = true; }).catch(() => { this.keyboardLockActive = false; });
     } else if (typeof kb.unlock === 'function') {
+      this.keyboardLockActive = false;
       try { kb.unlock(); } catch (e) { /* nothing was locked */ }
     }
+  }
+
+  // True whenever the app fills the whole screen, however it got there: the ⛶
+  // button, the browser's own F11 fullscreen, or an installed fullscreen app.
+  // (F11 does not set document.fullscreenElement, so it needs its own test.)
+  isKioskFullscreen() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return true;
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true;
+    } catch (e) {}
+    const scr = window.screen;
+    return !!(scr && scr.height > 0 && window.innerHeight >= scr.height - 1 && window.innerWidth >= scr.width - 1);
+  }
+
+  // In fullscreen the whole keyboard and mouse belong to the game. Nothing a
+  // child presses may reach the browser: no shortcut, no menu, no zoom, no
+  // "back", no print, no closing the tab. Registered in the capture phase so it
+  // runs before every other listener; keys still reach the game afterwards.
+  bindFullscreenGuard() {
+    const cancel = (e) => {
+      if (this.isKioskFullscreen() && e.cancelable) e.preventDefault();
+    };
+    // keyup matters too: releasing Alt alone opens the browser menu, F10 the menu bar
+    ['keydown', 'keypress', 'keyup'].forEach((type) => window.addEventListener(type, cancel, true));
+
+    // Mouse: Ctrl+wheel zoom, middle-button autoscroll, the back/forward side buttons
+    window.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) cancel(e);
+    }, { capture: true, passive: false });
+    ['mousedown', 'mouseup', 'auxclick'].forEach((type) => window.addEventListener(type, (e) => {
+      if (e.button > 0) cancel(e);
+    }, true));
+    // Dragging a picture or selected text out of the page starts a system drag-and-drop
+    ['dragstart', 'selectstart', 'drop', 'dragover'].forEach((type) => window.addEventListener(type, cancel, true));
+
+    // F11 fullscreen has no keyboard lock. The first touch or key press upgrades
+    // it to real fullscreen (which a page may only ask for during such a gesture),
+    // and with it the lock on Alt+Tab, the Windows key and Ctrl+W.
+    const upgrade = (e) => {
+      if (e.key === 'Escape') return;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      if (!this.isKioskFullscreen()) { this.kioskUpgradeSuppressed = false; return; }
+      if (this.kioskUpgradeSuppressed) return;
+      let finePointer = false;
+      try { finePointer = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches); } catch (err) {}
+      if (!finePointer || !this.fullscreenBtn || this.fullscreenBtn.classList.contains('hidden')) return;
+      this.toggleFullscreen();
+    };
+    window.addEventListener('pointerdown', upgrade, true);
+    window.addEventListener('keydown', upgrade, true);
+    window.addEventListener('resize', () => {
+      if (!this.isKioskFullscreen()) this.kioskUpgradeSuppressed = false;
+    });
+
+    // Browser "back" (Alt+Left, a mouse button, a touchpad swipe) must not leave the game
+    window.addEventListener('popstate', () => {
+      if (this.isKioskFullscreen()) this.armHistoryTrap();
+    });
+    // Closing or reloading the tab (Ctrl+W, Alt+F4, F5 where the lock is unavailable) asks first
+    window.addEventListener('beforeunload', (e) => {
+      if (!this.isKioskFullscreen()) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
+  }
+
+  // One extra history entry for the same page: "back" lands on it instead of leaving
+  armHistoryTrap() {
+    try {
+      if (window.history && window.history.pushState) {
+        window.history.pushState({ balaGopalaTrap: true }, '', window.location.href);
+      }
+    } catch (e) {}
+  }
+
+  // Tells the grown-up, once per fullscreen session, whether the system keys are
+  // really locked. Where the browser cannot lock them, saying so is safer than
+  // letting a parent assume the child cannot get out.
+  showFullscreenLockNotice() {
+    if (!(document.fullscreenElement || document.webkitFullscreenElement)) return;
+    const lang = this.getLang();
+    const locked = !!this.keyboardLockActive;
+    const old = document.querySelector('.fullscreen-lock-notice');
+    if (old) old.remove();
+    const note = document.createElement('div');
+    note.className = 'fullscreen-lock-notice ' + (locked ? 'is-locked' : 'is-partial');
+    note.setAttribute('role', 'status');
+    const title = document.createElement('strong');
+    const body = document.createElement('span');
+    if (locked) {
+      title.textContent = lang === 'hi' ? '🔒 सभी कुंजियाँ बन्द' : '🔒 All keys locked';
+      body.textContent = lang === 'hi'
+        ? 'हर कुंजी अब केवल खेल चलाएगी। बाहर आने के लिए Esc दबाकर रखें या ✖ छुएँ।'
+        : 'Every key now only plays the game. To leave, press and hold Esc or tap ✖.';
+    } else {
+      title.textContent = lang === 'hi' ? '⚠️ सिस्टम कुंजियाँ बन्द नहीं हो सकीं' : '⚠️ System keys could not be locked';
+      body.textContent = lang === 'hi'
+        ? 'Windows कुंजी, Alt+Tab और Ctrl+W अभी भी काम करेंगी। पूरा लॉक पाने के लिए Chrome या Edge में https:// या http://localhost पर खोलें।'
+        : 'The Windows key, Alt+Tab and Ctrl+W will still work. For a full lock, open the app in Chrome or Edge at https:// or http://localhost.';
+    }
+    note.appendChild(title);
+    note.appendChild(body);
+    document.body.appendChild(note);
+    setTimeout(() => {
+      note.classList.add('fade-out');
+      setTimeout(() => note.remove(), 500);
+    }, locked ? 5000 : 9000);
   }
 
   // Grown-up dialogs close with Escape or a tap on the dimmed backdrop

@@ -725,6 +725,12 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   assert(!/scrollIntoView/.test(gamesCode), 'Games never scroll the whole page to reveal a control');
   assert(/this\.diwaliLit\[lightIdx\] = true/.test(gamesCode), 'Diwali: the lamp that is tapped is the one that lights');
 
+  // v5.16: in fullscreen nothing a child presses reaches the browser
+  const guard = appCode.slice(appCode.indexOf('  bindFullscreenGuard() {'), appCode.indexOf('  armHistoryTrap() {'));
+  assert(["'keydown', 'keypress', 'keyup'", "'wheel'", "'auxclick'", "'popstate'", "'beforeunload'"].every((t) => guard.includes(t)) && /addEventListener\(type, cancel, true\)/.test(guard), 'Fullscreen guard cancels keys, mouse shortcuts, back and tab close in the capture phase');
+  assert(/isKioskFullscreen\(\) \{[\s\S]*?display-mode: fullscreen[\s\S]*?innerHeight >= scr\.height - 1/.test(appCode), 'F11 and installed-app fullscreen count as fullscreen too');
+  assert(appCode.includes('this.kioskUpgradeSuppressed = true') && appCode.includes('showFullscreenLockNotice()'), 'F11 fullscreen is upgraded to locked fullscreen once, and the grown-up is told what is locked');
+
   // v5.15: three new games
   const alag = new G.AlagKaunGame({});
   let alagOk = true;
