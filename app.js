@@ -207,6 +207,7 @@ class ToddlerApp {
     this.bindKanhaGhungrooFootsteps();
     this.bindSafetyGestures();
     this.bindModalDismissal();
+    this.bindModalFocus();
     this.bindFullscreenState();
     this.bindVoiceGuidance();
     this.registerServiceWorker();
@@ -2143,6 +2144,49 @@ class ToddlerApp {
         }
       });
     });
+  }
+
+  // While any dialog is open, the page behind it is `inert`: it cannot be
+  // tabbed into, clicked or read by a screen reader. Focus moves into the
+  // dialog and returns to where it was when the dialog closes. One observer
+  // covers every dialog, however it was opened or closed.
+  bindModalFocus() {
+    if (typeof MutationObserver !== 'function') return;
+    const modals = Array.prototype.slice.call(document.querySelectorAll('.overlay-modal'));
+    if (!modals.length) return;
+    const background = [this.topNavbar, document.getElementById('main-workspace')].filter(Boolean);
+    const supportsInert = background.length > 0 && ('inert' in background[0]);
+    let openBefore = null;
+    let returnFocusTo = null;
+
+    const sync = () => {
+      const open = modals.filter((m) => !m.classList.contains('hidden'));
+      const top = open.length ? open[open.length - 1] : null;
+      if (supportsInert) {
+        background.forEach((el) => { el.inert = !!top; });
+        // A dialog opened over another one (the grown-up check) owns the keyboard
+        modals.forEach((m) => { m.inert = !!top && m !== top; });
+      } else {
+        background.forEach((el) => {
+          if (top) el.setAttribute('aria-hidden', 'true');
+          else el.removeAttribute('aria-hidden');
+        });
+      }
+      if (top === openBefore) return;
+      if (top) {
+        if (!openBefore) returnFocusTo = document.activeElement;
+        if (!top.hasAttribute('tabindex')) top.setAttribute('tabindex', '-1');
+        try { top.focus({ preventScroll: true }); } catch (e) {}
+      } else if (returnFocusTo && typeof returnFocusTo.focus === 'function' && document.contains(returnFocusTo)) {
+        try { returnFocusTo.focus({ preventScroll: true }); } catch (e) {}
+        returnFocusTo = null;
+      }
+      openBefore = top;
+    };
+
+    const observer = new MutationObserver(sync);
+    modals.forEach((m) => observer.observe(m, { attributes: true, attributeFilter: ['class'] }));
+    sync();
   }
 
   // Offline support. Registered here (not inline in index.html) so the page can

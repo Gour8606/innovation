@@ -14,6 +14,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="theme-color" content="#F59E0B">
+  <meta name="color-scheme" content="light">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Bala Gopala">
@@ -23,9 +24,18 @@
   <!-- Typography is self-hosted (fonts/): no third-party requests, works fully offline -->
   <link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
 
-  <link rel="stylesheet" href="styles.css?v=5.13">
+  <link rel="stylesheet" href="styles.css?v=5.14">
+
+  <!-- Deferred: fetched alongside the page, run in order once the document is parsed -->
+  <script src="audio.js?v=5.14" defer></script>
+  <script src="vedic-assets.js?v=5.14" defer></script>
+  <script src="games.js?v=5.14" defer></script>
+  <script src="app.js?v=5.14" defer></script>
 </head>
 <body>
+  <noscript>
+    <p class="noscript-note">Bala Gopala Gurukul needs JavaScript to play its games and sounds. Please turn it on in your browser settings and reload.<br>यह खेल चलाने के लिए ब्राउज़र में JavaScript चालू करें और पेज फिर से खोलें।</p>
+  </noscript>
 
   <div id="app-container">
     <!-- Top Navigation Bar -->
@@ -593,12 +603,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Scripts -->
-  <script src="audio.js?v=5.13"></script>
-  <script src="vedic-assets.js?v=5.13"></script>
-  <script src="games.js?v=5.13"></script>
-  <script src="app.js?v=5.13"></script>
 
 </body>
 </html>

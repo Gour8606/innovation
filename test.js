@@ -203,6 +203,7 @@ try {
 // 5. Validate Procedural Audio Engine & Natural Sounds
 console.log('\n🔊 5. Verifying Procedural Audio Engine & Natural Sounds...');
 const audioCode = fs.readFileSync(path.join(__dirname, 'audio.js'), 'utf8');
+function appCode514() { return fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8'); }
 assert(audioCode.includes('playYamunaStream()'), 'audio.js implements playYamunaStream() procedural river sound');
 assert(audioCode.includes('playKadambaBreeze()'), 'audio.js implements playKadambaBreeze() procedural wind sound');
 assert(audioCode.includes('playMonsoonRain()'), 'audio.js implements playMonsoonRain() procedural rain sound');
@@ -719,6 +720,13 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   assert(typeof G.ToddlerRewards.awardQuietly === 'function', 'Stickers can be awarded without a voice line that the game would cut off');
   assert(!/scrollIntoView/.test(gamesCode), 'Games never scroll the whole page to reveal a control');
   assert(/this\.diwaliLit\[lightIdx\] = true/.test(gamesCode), 'Diwali: the lamp that is tapped is the one that lights');
+
+  // v5.14: modern platform features stay progressive
+  const cssCode514 = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
+  assert(/\.overlay-modal\.hidden \{\s*visibility: hidden;/.test(cssCode514), 'A closed dialog is hidden from the keyboard and screen readers');
+  assert(/bindModalFocus\(\) \{/.test(appCode514()) && /el\.inert = !!top/.test(appCode514()), 'The page behind an open dialog is inert');
+  assert((indexHtml.match(/<script src="[^"]+" defer><\/script>/g) || []).length === 4, 'All four scripts are deferred');
+  assert(fs.existsSync(path.join(__dirname, '.github', 'workflows', 'ci.yml')), 'CI workflow runs the checks on every push');
 
   // The eight rewritten games must cancel their timers when the child leaves
   ['PatternMalaGame', 'DinacharyaGame', 'HabitatGame', 'BalaYogaGame', 'RituChakraGame', 'KolamSymmetryGame', 'SanskaraValuesGame', 'MandirBuilderGame', 'PhalGintiGame', 'ChhayaGame', 'SmritiGame'].forEach((name) => {

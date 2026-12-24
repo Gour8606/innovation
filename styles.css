@@ -6620,3 +6620,186 @@ button:focus-visible {
 body, button, .tab-btn, .akshara-quiz-card, .giant-letter-card, .story-actor-btn {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M12 3c-1.7 0-3 1.3-3 3v9.5l-2.1-1.9c-1.2-1.1-3-.9-4 .3-.9 1.1-.8 2.8.3 3.8l6.6 6.4c1.3 1.2 3 1.9 4.8 1.9h5.4c3.3 0 6-2.7 6-6v-6.5c0-1.4-1.1-2.5-2.5-2.5-.6 0-1.1.2-1.5.5-.3-1.1-1.3-2-2.5-2-.6 0-1.2.2-1.7.6-.4-1.1-1.4-1.9-2.6-1.9-.5 0-1 .1-1.4.4V6c0-1.7-1.3-3-3-3z' fill='%23FDBA74' stroke='%239A3412' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 12 3, pointer;
 }
+
+/* ==========================================================================
+   RELEASE 5.14 — MODERN PLATFORM FEATURES
+   Everything here is progressive: a browser that does not know a property
+   or query simply skips it and keeps the layout above.
+   ========================================================================== */
+
+/* Native form controls, scrollbars and the browser UI follow the app's light, warm palette */
+:root {
+  color-scheme: light;
+  accent-color: var(--amber-500);
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* No pull-to-refresh, no rubber-band bounce, and a sideways swipe on a strip
+   of buttons never turns into the browser's "back" gesture */
+html, body {
+  overscroll-behavior: none;
+}
+.top-navbar,
+.akshara-keys-scroll,
+.stamps-scroll,
+.sidebar-game-list {
+  overscroll-behavior: contain;
+}
+
+/* Sideways strips settle on a button instead of stopping half-way through one */
+.akshara-keys-scroll,
+.stamps-scroll {
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 12px;
+}
+.akshara-key-btn,
+.stamp-btn {
+  scroll-snap-align: center;
+}
+
+/* Headings break into even lines instead of leaving one word alone; body text avoids orphans */
+h1, h2, h3,
+.subheading,
+.toast-sticker-name,
+.journey-card-desc {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* Fluid type: the title scales with the screen instead of jumping at breakpoints */
+.start-card h1 {
+  font-size: clamp(1.35rem, 1rem + 2.4vw, 1.95rem);
+}
+.subheading {
+  font-size: clamp(0.9rem, 0.8rem + 0.7vw, 1.05rem);
+}
+
+/* A dialog taller than the screen (a phone held sideways) scrolls instead of
+   being cut off at both ends. Auto margins centre it only when there is room. */
+.overlay-modal {
+  align-items: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.overlay-modal > * {
+  margin: auto;
+  flex-shrink: 0;
+}
+@media (max-height: 520px) {
+  .start-card { padding: 16px 20px; border-radius: 28px; }
+  .bouncing-mascot { font-size: 2.2rem; margin-bottom: 4px; }
+  .subheading { margin-bottom: 12px; }
+}
+
+/* A closed dialog is really gone: not reachable with Tab, not read by a screen
+   reader. Visibility flips after the fade-out and before the fade-in. */
+.overlay-modal {
+  transition: opacity 0.3s ease, visibility 0s linear 0s;
+}
+.overlay-modal.hidden {
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+/* The dialog card eases up into place as the backdrop fades in */
+.overlay-modal > * {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.overlay-modal.hidden > * {
+  transform: translateY(12px) scale(0.97);
+}
+
+/* A new game fades in rather than popping. Opacity only: a transform here
+   would shift the positions games measure as they start. */
+@keyframes game-root-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.game-root {
+  animation: game-root-enter 0.26s ease-out both;
+}
+
+/* One clear focus ring for every control, shown for keyboard and switch users only */
+:focus-visible {
+  outline: 3px solid #2563EB;
+  outline-offset: 2px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+.game-sparkle-canvas :focus-visible,
+.overlay-modal :focus-visible {
+  outline-color: #FDE68A;
+  box-shadow: 0 0 0 5px #1E3A8A;
+}
+
+/* The dialog itself takes focus when it opens; it needs no ring of its own */
+.overlay-modal:focus,
+.overlay-modal:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Parts of the page behind an open dialog are inert (see bindModalFocus in app.js) */
+[inert] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Windows High Contrast and similar modes drop backgrounds and shadows:
+   give every control an outline so it is still a visible button */
+@media (forced-colors: active) {
+  button,
+  .tab-btn,
+  .overlay-modal > * {
+    border: 2px solid ButtonText;
+  }
+  .hint-glow,
+  .tab-btn.active,
+  button.active {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* "Increase contrast": solid surfaces instead of see-through blurred ones */
+@media (prefers-contrast: more) {
+  .top-navbar {
+    background: #FFFFFF;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom-color: var(--slate-500);
+  }
+  .overlay-modal {
+    background: rgba(15, 23, 42, 0.92);
+  }
+}
+
+/* Printing the Parent Guide: just the guide, on white */
+@media print {
+  .top-navbar, .games-sidebar, #game-stage, .floating-unlock { display: none !important; }
+  html, body, #app-container { height: auto; overflow: visible; background: #FFFFFF; }
+  .overlay-modal { position: static; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .overlay-modal.hidden { display: none; }
+  .overlay-modal > * { max-height: none !important; overflow: visible !important; box-shadow: none; }
+}
+
+/* Shown only when JavaScript is off (the app cannot start without it) */
+.noscript-note {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  background: var(--vedic-chandan-cream);
+  color: #78350F;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+}

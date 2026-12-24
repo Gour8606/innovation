@@ -27,3 +27,5 @@ These rules apply whenever Antigravity works on this repository:
 - Games must only touch the container element they are given (each game gets its own `.game-root`), and must not assume the stage cannot scroll.
 - A release bumps `CACHE_VERSION` (`sw.js`), the `?v=` strings (`index.html`) and `package.json` together.
 - No third-party requests: fonts live in `fonts/`, icons in `icons/`. No inline scripts or inline event handlers (strict CSP).
+- Newer CSS and HTML features (`inert`, `text-wrap`, scroll snap, `clamp()`, `:focus-visible`, `forced-colors`) are welcome as progressive enhancement only: the layout must still work in a browser that ignores them. No framework and no build step.
+- `.github/workflows/ci.yml` runs `npm run check` and `npm test` on every push; keep both green.
