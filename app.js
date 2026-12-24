@@ -56,6 +56,9 @@ const GAME_CATALOG = [
   { key: 'awaaz', icon: '👂', name: { hi: 'किसकी आवाज़', en: 'Kiski Awaaz' }, sub: { hi: 'सुनो और पहचानो', en: 'Listen and Find Who' }, hint: { hi: 'भोंपू छुओ, सुनो और पहचानो! 👂', en: 'Tap the speaker, listen and pick! 👂' } },
   { key: 'bhaav', icon: '😊', name: { hi: 'मन के भाव', en: 'Man ke Bhaav' }, sub: { hi: 'तब मन कैसा होता है?', en: 'How Does It Feel?' }, hint: { hi: 'सही भाव वाला चेहरा चुनो! 😊', en: 'Pick the face that fits! 😊' } },
   { key: 'sahayak', icon: '🤝', name: { hi: 'हमारे सहायक', en: 'Hamare Sahayak' }, sub: { hi: 'किसे क्या चाहिए?', en: 'Who Needs What?' }, hint: { hi: 'सहायक को उसका सामान दो! 🤝', en: 'Give the helper the right thing! 🤝' } },
+  { key: 'indriya', icon: '🖐️', name: { hi: 'पंच इन्द्रिय', en: 'Panch Indriya' }, sub: { hi: 'देखो, सुनो, सूँघो, चखो, छुओ', en: 'The Five Senses' }, hint: { hi: 'सही इन्द्रिय चुनो! 🖐️', en: 'Pick the right sense! 🖐️' } },
+  { key: 'sawari', icon: '🚗', name: { hi: 'सवारी', en: 'Sawari' }, sub: { hi: 'सड़क, पानी या आसमान?', en: 'Road, Water or Sky?' }, hint: { hi: 'सवारी कहाँ चलती है? 🚗', en: 'Where does the ride go? 🚗' } },
+  { key: 'mausam', icon: '🌦️', name: { hi: 'मौसम का साथी', en: 'Mausam ka Saathi' }, sub: { hi: 'अब हमें क्या चाहिए?', en: 'What Do We Need Now?' }, hint: { hi: 'मौसम के लिए सही चीज़ चुनो! 🌦️', en: 'Pick what the weather needs! 🌦️' } },
   { key: 'smriti', icon: '🎴', name: { hi: 'स्मृति जोड़ी', en: 'Smriti Jodi' }, sub: { hi: 'एक जैसे पत्तों की जोड़ी', en: 'Memory Matching Pairs' }, hint: { hi: 'दो पत्ते पलटो और जोड़ी ढूँढो! 🎴', en: 'Turn two cards and find the pair! 🎴' } }
 ];
 
@@ -208,7 +211,10 @@ class ToddlerApp {
       aadha: AadhaJodGame,
       awaaz: KiskiAwaazGame,
       bhaav: BhaavGame,
-      sahayak: SahayakGame
+      sahayak: SahayakGame,
+      indriya: IndriyaGame,
+      sawari: SawariGame,
+      mausam: MausamGame
     };
 
     // Commercial Memory Object Pools (Zero runtime GC stutter)
@@ -1552,6 +1558,18 @@ class ToddlerApp {
       sahayak: {
         hi: "हमारे सहायक! जो लोग हमारी मदद करते हैं, उन्हें उनके काम का सामान दो!",
         en: "Hamare Sahayak! Give the people who help us the thing they need for their work!"
+      },
+      indriya: {
+        hi: "पंच इन्द्रिय! हम आँखों से देखते, कानों से सुनते, नाक से सूँघते, जीभ से चखते और हाथों से छूते हैं। सही इन्द्रिय चुनो!",
+        en: "Panch Indriya! We see with our eyes, hear with our ears, smell with our nose, taste with our tongue and touch with our hands. Pick the right one!"
+      },
+      sawari: {
+        hi: "सवारी! देखो कौन सी सवारी आई है, और बताओ वह सड़क पर चलती है, पानी पर या आसमान में!",
+        en: "Sawari! See which ride has come, and tell whether it goes on the road, on the water or in the sky!"
+      },
+      mausam: {
+        hi: "मौसम का साथी! देखो मौसम कैसा है, और वह चीज़ चुनो जो अभी हमारे काम आएगी!",
+        en: "Mausam ka Saathi! See what the weather is like, and pick the thing that will help us now!"
       }
     };
   }

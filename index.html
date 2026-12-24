@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Bala Gopala: Sandipani Gurukul - 16 Kalas & 64 Vidhyas</title>
-  <meta name="description" content="34 gentle Vedic sensory and learning games for children aged 1 to 5, rooted in Guru Sandipani's 64 Vidhyas and Sri Krishna's 16 Kalas. Works offline, no ads, no tracking.">
+  <meta name="description" content="37 gentle Vedic sensory and learning games for children aged 1 to 5, rooted in Guru Sandipani's 64 Vidhyas and Sri Krishna's 16 Kalas. Works offline, no ads, no tracking.">
 
   <!-- PWA & Mobile Web App Meta -->
   <link rel="manifest" href="manifest.json">
@@ -24,13 +24,13 @@
   <!-- Typography is self-hosted (fonts/): no third-party requests, works fully offline -->
   <link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
 
-  <link rel="stylesheet" href="styles.css?v=5.19">
+  <link rel="stylesheet" href="styles.css?v=5.20">
 
   <!-- Deferred: fetched alongside the page, run in order once the document is parsed -->
-  <script src="audio.js?v=5.19" defer></script>
-  <script src="vedic-assets.js?v=5.19" defer></script>
-  <script src="games.js?v=5.19" defer></script>
-  <script src="app.js?v=5.19" defer></script>
+  <script src="audio.js?v=5.20" defer></script>
+  <script src="vedic-assets.js?v=5.20" defer></script>
+  <script src="games.js?v=5.20" defer></script>
+  <script src="app.js?v=5.20" defer></script>
 </head>
 <body>
   <noscript>
@@ -42,9 +42,9 @@
     <header class="top-navbar" id="top-navbar">
       <!-- Left: Library Drawer Toggle & Brand -->
       <div class="nav-left-group">
-        <button class="sidebar-toggle-btn" id="sidebar-toggle-btn" title="Open the library of all 34 games (सभी खेल)" aria-label="Open the library of all 34 games (सभी खेल)">
+        <button class="sidebar-toggle-btn" id="sidebar-toggle-btn" title="Open the library of all 37 games (सभी खेल)" aria-label="Open the library of all 37 games (सभी खेल)">
           <span class="toggle-icon">☰</span>
-          <span class="toggle-label" id="toggle-library-label">खेल (34)</span>
+          <span class="toggle-label" id="toggle-library-label">खेल (37)</span>
         </button>
         <div class="app-brand" id="brand-logo" title="Bala Gopala Gurukul">
           <span class="brand-icon">🦚</span>
@@ -109,7 +109,7 @@
         <div class="sidebar-header">
           <div class="sidebar-title">
             <span class="sidebar-title-icon">🦚</span>
-            <span class="sidebar-title-text" id="sidebar-title-text">लीला संगम (34 खेल)</span>
+            <span class="sidebar-title-text" id="sidebar-title-text">लीला संगम (37 खेल)</span>
           </div>
           <button class="sidebar-close-btn" id="sidebar-close-btn" title="Close Library" aria-label="Close Library">✖</button>
         </div>
@@ -460,6 +460,33 @@
             <span class="tab-age-pill">3-5y</span>
           </button>
 
+          <button class="tab-btn" data-game="indriya" data-age="3" title="Panch Indriya (Five Senses)">
+            <span class="tab-icon">🖐️</span>
+            <div class="tab-info">
+              <span class="tab-text">Panch Indriya</span>
+              <span class="tab-sub">The Five Senses</span>
+            </div>
+            <span class="tab-age-pill">3-5y</span>
+          </button>
+
+          <button class="tab-btn" data-game="sawari" data-age="2" title="Sawari (Road, Water or Sky)">
+            <span class="tab-icon">🚗</span>
+            <div class="tab-info">
+              <span class="tab-text">Sawari</span>
+              <span class="tab-sub">Road, Water or Sky?</span>
+            </div>
+            <span class="tab-age-pill">2-5y</span>
+          </button>
+
+          <button class="tab-btn" data-game="mausam" data-age="3" title="Mausam ka Saathi (Weather)">
+            <span class="tab-icon">🌦️</span>
+            <div class="tab-info">
+              <span class="tab-text">Mausam ka Saathi</span>
+              <span class="tab-sub">What Do We Need Now?</span>
+            </div>
+            <span class="tab-age-pill">3-5y</span>
+          </button>
+
           <button class="tab-btn" data-game="dhyana" data-age="3" title="Dhyana & Pranayama">
             <span class="tab-icon">🧘</span>
             <div class="tab-info">
@@ -503,7 +530,7 @@
           </button>
 
           <button id="tap-to-play-btn" class="secondary-start-btn">
-            <span id="free-play-label">🎨 Open Free Play (सभी 34 खेल)</span>
+            <span id="free-play-label">🎨 Open Free Play (सभी 37 खेल)</span>
           </button>
         </div>
 

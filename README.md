@@ -1,5 +1,5 @@
 # 🦚 Bala Gopala: Sandipani Gurukul (16 Kalas & 64 Vidhyas)
-> **Vedic Sensory, Montessori & Early-Learning Play App for Children Aged 1 to 5 — 34 games, fully offline**
+> **Vedic Sensory, Montessori & Early-Learning Play App for Children Aged 1 to 5 — 37 games, fully offline**
 
 A culturally authentic, infant-safe, zero-dependency progressive web application (PWA) designed for toddlers. Rooted in the ancient Gurukul tradition of Maharishi Sandipani at Avantika (Ujjain), where Sri Krishna and Balarama mastered the 16 Kalas (Shodasha Kalas) and 64 Vidhyas (Chatushashti Kalas).
 
@@ -41,7 +41,7 @@ A culturally authentic, infant-safe, zero-dependency progressive web application
 - Recordings stay on the device (IndexedDB), play through the same hearing-safety limiter as every other sound, and can be replayed or deleted at any time.
 - The microphone needs a secure page: `https://` or `http://localhost`. It is not available over plain `http://` on the home Wi-Fi address.
 
-## 🎮 The 34 Gurukul Games
+## 🎮 The 37 Gurukul Games
 
 The first seven are described in detail; the full library follows.
 
@@ -109,8 +109,11 @@ The first seven are described in detail; the full library follows.
 | 32 | 👂 **Kiski Awaaz** | Taps the big speaker, hears an animal call and picks who made it |
 | 33 | 😊 **Man ke Bhaav** | Sees a small moment (a gift, thunder, a lost balloon) and picks the face that shows how it feels |
 | 34 | 🤝 **Hamare Sahayak** | Gives each helper (doctor, farmer, cook, teacher…) the thing they work with |
+| 35 | 🖐️ **Panch Indriya** | Picks the sense that knows each thing: eyes for a rainbow, nose for a rose, tongue for a laddu |
+| 36 | 🚗 **Sawari** | Sorts each ride by where it travels: road, water or sky |
+| 37 | 🌦️ **Mausam ka Saathi** | Picks what the weather calls for: an umbrella in rain, a coat in the cold, a torch at night |
 
-Games 15–34 play in **rounds**: questions are generated or shuffled each time (so answers cannot be memorised), a row of dots shows progress, the right answer starts to glow after two wrong tries, and finishing a round earns that game's sticker. The sticker is saved the moment the round ends, so leaving during the celebration never loses it. A quiz game's first question is spoken straight after its "how to play" guidance, and the 🗣️ button repeats both. All 34 games have a sticker in the album. Each game has its own softly coloured scene, and on large screens (laptop, desktop, TV) the tap-only games scale up to fill the room.
+Games 15–37 play in **rounds**: questions are generated or shuffled each time (so answers cannot be memorised), a row of dots shows progress, the right answer starts to glow after two wrong tries, and finishing a round earns that game's sticker. The sticker is saved the moment the round ends, so leaving during the celebration never loses it. A quiz game's first question is spoken straight after its "how to play" guidance, and the 🗣️ button repeats both. All 37 games have a sticker in the album. Each game has its own softly coloured scene, and on large screens (laptop, desktop, TV) the tap-only games scale up to fill the room.
 
 Every game is listed once in `GAME_CATALOG` at the top of `app.js` (icon, Hindi/English name, subtitle, hint). The games library is a panel of picture tiles that opens over the stage (☰): each game is a big coloured tile with its icon, so a child can choose without reading. The navbar, library and counters are all driven from that list.
 

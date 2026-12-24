@@ -144,7 +144,10 @@ const expectedGames = [
   'AadhaJodGame',
   'KiskiAwaazGame',
   'BhaavGame',
-  'SahayakGame'
+  'SahayakGame',
+  'IndriyaGame',
+  'SawariGame',
+  'MausamGame'
 ];
 
 expectedGames.forEach((gameClass) => {
@@ -301,7 +304,7 @@ assert(stylesCode.includes('.bhramari-bee-flight'), 'styles.css defines bhramari
 assert(appCode.includes('speakCurrentGameGuidance('), 'app.js implements speakCurrentGameGuidance() for instant audio instructions');
 assert(appCode.includes('initGameGuidance()'), 'app.js implements initGameGuidance() with bilingual instructions');
 assert(appCode.includes('openRewardsModal('), 'app.js implements openRewardsModal() for Lila Sticker Album');
-const allGames = ['bubbles', 'peekaboo', 'xylophone', 'aarti', 'shapes', 'sparkles', 'shringar', 'akshara', 'prakriti', 'dhyana', 'matki', 'bhuta', 'utsava', 'vadya', 'pattern', 'dinacharya', 'habitat', 'yoga', 'ritu', 'kolam', 'sanskara', 'mandir', 'ginti', 'chhaya', 'smriti', 'alag', 'rang', 'taal', 'bhojan', 'tulna', 'aadha', 'awaaz', 'bhaav', 'sahayak'];
+const allGames = ['bubbles', 'peekaboo', 'xylophone', 'aarti', 'shapes', 'sparkles', 'shringar', 'akshara', 'prakriti', 'dhyana', 'matki', 'bhuta', 'utsava', 'vadya', 'pattern', 'dinacharya', 'habitat', 'yoga', 'ritu', 'kolam', 'sanskara', 'mandir', 'ginti', 'chhaya', 'smriti', 'alag', 'rang', 'taal', 'bhojan', 'tulna', 'aadha', 'awaaz', 'bhaav', 'sahayak', 'indriya', 'sawari', 'mausam'];
 allGames.forEach(g => {
   assert(appCode.includes(`${g}: {`), `app.js defines complete verbal guidance for game '${g}'`);
 });
@@ -793,6 +796,36 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   const credits519 = fs.readFileSync(path.join(__dirname, 'sounds', 'CREDITS.md'), 'utf8');
   assert(Object.keys(pack519).every((name) => credits519.indexOf('`' + pack519[name] + '`') !== -1), 'Every bundled recording is credited with its source and licence in sounds/CREDITS.md');
   assert(new Set(sahayak.helpers.map((h) => h.tool.id)).size === sahayak.helpers.length, 'Hamare Sahayak: no two helpers share a tool');
+
+  // v5.20: senses, rides and weather
+  const indriya = new G.IndriyaGame({});
+  const sawari = new G.SawariGame({});
+  const mausam = new G.MausamGame({});
+  let quiz520 = true;
+  for (let run = 0; run < 200; run++) {
+    indriya.round = indriya.buildRound();
+    if (indriya.round.length !== 6 || new Set(indriya.round.map((q) => q.thing.sense)).size !== 5 || new Set(indriya.round.map((q) => q.thing.id)).size !== 6) quiz520 = false;
+    indriya.round.forEach((q, i) => {
+      indriya.qIdx = i;
+      const ids = q.choices.map((c) => c.id);
+      if (ids.length !== 3 || new Set(ids).size !== 3 || ids.indexOf(indriya.rightPick()) === -1) quiz520 = false;
+    });
+    sawari.round = sawari.buildRound();
+    if (sawari.round.length !== 6 || new Set(sawari.round.map((q) => q.ride.id)).size !== 6) quiz520 = false;
+    ['road', 'water', 'sky'].forEach((place) => { if (sawari.round.filter((q) => q.ride.place === place).length !== 2) quiz520 = false; });
+    mausam.round = mausam.buildRound();
+    mausam.round.forEach((q, i) => {
+      mausam.qIdx = i;
+      const ids = q.choices.map((c) => c.id);
+      if (ids.length !== 3 || new Set(ids).size !== 3 || ids.indexOf(mausam.rightPick()) === -1) quiz520 = false;
+      const close = (mausam.tooClose[q.weather.id] || []).map((id) => mausam.weathers.filter((w) => w.id === id)[0].item.id);
+      if (ids.some((id) => close.indexOf(id) !== -1)) quiz520 = false;
+    });
+  }
+  assert(quiz520, 'Panch Indriya, Sawari and Mausam ka Saathi: rounds are balanced and every question has one right answer');
+  assert(indriya.things.every((t) => indriya.senses[t.sense]) && sawari.rides.every((r) => sawari.placeOf(r)), 'Every thing names a known sense and every ride a known place');
+  const css520 = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
+  assert(css520.includes('.game-stage-wrapper { justify-content: safe center; }'), 'A stage taller than the screen keeps its top in reach');
 
   // v5.16: in fullscreen nothing a child presses reaches the browser
   const guard = appCode.slice(appCode.indexOf('  bindFullscreenGuard() {'), appCode.indexOf('  armHistoryTrap() {'));

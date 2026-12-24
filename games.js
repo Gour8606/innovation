@@ -235,6 +235,24 @@ const ToddlerRewards = {
       icon: '🤝',
       title: { hi: 'सहायक मित्र', en: 'Helpers\' Friend' },
       desc: { hi: 'हर सहायक को उसका सामान दिया!', en: 'Gave every helper the right thing!' }
+    },
+    {
+      id: 'indriya_gyani',
+      icon: '🖐️',
+      title: { hi: 'इन्द्रिय ज्ञानी', en: 'Five Senses Star' },
+      desc: { hi: 'पाँचों इन्द्रियाँ पहचानीं!', en: 'Knew all five senses!' }
+    },
+    {
+      id: 'sawari_yatri',
+      icon: '🚗',
+      title: { hi: 'नन्हा यात्री', en: 'Little Traveller' },
+      desc: { hi: 'हर सवारी को उसका रास्ता दिखाया!', en: 'Sent every ride the right way!' }
+    },
+    {
+      id: 'mausam_saathi',
+      icon: '🌦️',
+      title: { hi: 'मौसम साथी', en: 'Weather Buddy' },
+      desc: { hi: 'हर मौसम के लिए सही चीज़ चुनी!', en: 'Picked the right thing for every weather!' }
     }
   ],
 
@@ -9423,6 +9441,300 @@ class SahayakGame extends RoundQuizGame {
   }
 }
 
+// ==========================================================================
+// 35. PANCH INDRIYA (The five senses: which part of us knows this?)
+// ==========================================================================
+class IndriyaGame extends RoundQuizGame {
+  constructor(container) {
+    super(container, 6, 'indriya_gyani', { hi: 'शाबाश! आप अपनी पाँचों इन्द्रियाँ जानते हैं!', en: 'Well done! You know all five of your senses!' });
+    this.senses = {
+      eyes: { id: 'eyes', icon: '👀', name: { hi: 'आँखें', en: 'Eyes' }, verb: { hi: 'आँखों से देखते हैं', en: 'see with our eyes' } },
+      ears: { id: 'ears', icon: '👂', name: { hi: 'कान', en: 'Ears' }, verb: { hi: 'कानों से सुनते हैं', en: 'hear with our ears' } },
+      nose: { id: 'nose', icon: '👃', name: { hi: 'नाक', en: 'Nose' }, verb: { hi: 'नाक से सूँघते हैं', en: 'smell with our nose' } },
+      tongue: { id: 'tongue', icon: '👅', name: { hi: 'जीभ', en: 'Tongue' }, verb: { hi: 'जीभ से चखते हैं', en: 'taste with our tongue' } },
+      hands: { id: 'hands', icon: '✋', name: { hi: 'हाथ', en: 'Hands' }, verb: { hi: 'हाथों से छूते हैं', en: 'touch with our hands' } }
+    };
+    this.things = [
+      { id: 'rainbow', icon: '🌈', sense: 'eyes', ask: { hi: 'इन्द्रधनुष के रंग हम किससे देखते हैं?', en: 'What do we see the rainbow\'s colours with?' }, name: { hi: 'इन्द्रधनुष', en: 'the rainbow' } },
+      { id: 'stars', icon: '🌟', sense: 'eyes', ask: { hi: 'चमकते तारे हम किससे देखते हैं?', en: 'What do we see the shining stars with?' }, name: { hi: 'तारे', en: 'the stars' } },
+      { id: 'flute', icon: '🪈', sense: 'ears', ask: { hi: 'कान्हा की बांसुरी हम किससे सुनते हैं?', en: 'What do we hear Kanha\'s flute with?' }, name: { hi: 'बांसुरी', en: 'the flute' } },
+      { id: 'bell', icon: '🔔', sense: 'ears', ask: { hi: 'मन्दिर की घंटी हम किससे सुनते हैं?', en: 'What do we hear the temple bell with?' }, name: { hi: 'घंटी', en: 'the bell' } },
+      { id: 'rose', icon: '🌹', sense: 'nose', ask: { hi: 'गुलाब की खुशबू हम किससे सूँघते हैं?', en: 'What do we smell the rose with?' }, name: { hi: 'गुलाब', en: 'the rose' } },
+      { id: 'incense', icon: '🪔', sense: 'nose', ask: { hi: 'धूप-दीप की सुगंध हम किससे सूँघते हैं?', en: 'What do we smell the incense with?' }, name: { hi: 'धूप', en: 'the incense' } },
+      { id: 'laddu', icon: '🍬', sense: 'tongue', ask: { hi: 'मीठा लड्डू हम किससे चखते हैं?', en: 'What do we taste the sweet laddu with?' }, name: { hi: 'लड्डू', en: 'the laddu' } },
+      { id: 'lemon', icon: '🍋', sense: 'tongue', ask: { hi: 'खट्टा नींबू हम किससे चखते हैं?', en: 'What do we taste the sour lemon with?' }, name: { hi: 'नींबू', en: 'the lemon' } },
+      { id: 'rabbit', icon: '🐇', sense: 'hands', ask: { hi: 'खरगोश के नरम बाल हम किससे छूते हैं?', en: 'What do we feel the rabbit\'s soft fur with?' }, name: { hi: 'खरगोश', en: 'the rabbit' } },
+      { id: 'ice', icon: '🧊', sense: 'hands', ask: { hi: 'ठंडी बर्फ़ हम किससे छूते हैं?', en: 'What do we feel the cold ice with?' }, name: { hi: 'बर्फ़', en: 'the ice' } }
+    ];
+  }
+
+  // Every sense comes up at least once in a round; the sixth question repeats one
+  buildRound() {
+    const ids = Object.keys(this.senses);
+    const picked = [];
+    GamePlayKit.shuffle(ids).forEach((senseId) => {
+      picked.push(GamePlayKit.sample(this.things.filter((t) => t.sense === senseId), 1)[0]);
+    });
+    const rest = this.things.filter((t) => picked.indexOf(t) === -1);
+    const round = GamePlayKit.shuffle(picked.concat(GamePlayKit.sample(rest, this.roundLength - picked.length)));
+    return round.map((thing) => {
+      const others = ids.filter((id) => id !== thing.sense).map((id) => this.senses[id]);
+      return { thing: thing, choices: GamePlayKit.shuffle([this.senses[thing.sense]].concat(GamePlayKit.sample(others, 2))) };
+    });
+  }
+
+  rightPick() {
+    return this.current().thing.sense;
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    const q = this.current();
+    return q ? q.thing.ask : null;
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const sense = this.senses[q.thing.sense];
+    const headerTitle = lang === 'hi' ? '🖐️ पंच इन्द्रिय: देखो, सुनो, सूँघो, चखो, छुओ!' : '🖐️ Panch Indriya: See, Hear, Smell, Taste, Touch!';
+    this.container.innerHTML = `
+      <div class="game-indriya vedic-theme">
+        <div class="indriya-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="scene-card indriya-stage ${this.solved ? 'is-solved' : ''}">
+          <div class="scene-card-row" aria-hidden="true">
+            <span class="scene-card-main">${q.thing.icon}</span>
+            <span class="scene-card-slot">${this.solved ? sense.icon : '❓'}</span>
+          </div>
+          <div class="scene-card-caption">${q.thing.ask[lang] || q.thing.ask.en}</div>
+        </div>
+        <div class="quiz-pick-row">
+          ${q.choices.map((s) => `
+            <button class="quiz-pick-btn indriya-pick ${this.solved && s.id === sense.id ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && s.id === sense.id ? 'hint-glow' : ''}" data-pick="${s.id}">
+              <span class="quiz-pick-icon">${s.icon}</span>
+              <span class="quiz-pick-name">${s.name[lang] || s.name.en}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindPicks();
+  }
+
+  choose(senseId, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    const sense = this.senses[q.thing.sense];
+    if (senseId === sense.id) {
+      const slot = this.container.querySelector('.scene-card-slot');
+      if (slot) slot.textContent = sense.icon;
+      const stage = this.container.querySelector('.scene-card');
+      if (stage) stage.classList.add('is-solved');
+      if (window.toddlerAudio) window.toddlerAudio.playJalTarang(880);
+      this.answeredRight(btn, { hi: 'हाँ! हम ' + sense.verb.hi + '!', en: 'Yes! We ' + sense.verb.en + '!' });
+    } else {
+      this.answeredWrong(btn, { hi: 'फिर सोचो! ' + q.thing.ask.hi, en: 'Think again! ' + q.thing.ask.en }, `.quiz-pick-btn[data-pick="${sense.id}"]`);
+    }
+  }
+}
+
+// ==========================================================================
+// 36. SAWARI (Sorting: does it go on the road, on water or in the sky?)
+// ==========================================================================
+class SawariGame extends RoundQuizGame {
+  constructor(container) {
+    super(container, 6, 'sawari_yatri', { hi: 'शाबाश! आप हर सवारी का रास्ता जानते हैं!', en: 'Well done! You know where every ride goes!' });
+    this.places = [
+      { id: 'road', icon: '🛣️', name: { hi: 'सड़क', en: 'Road' }, go: { hi: 'सड़क पर चलती है', en: 'goes on the road' } },
+      { id: 'water', icon: '🌊', name: { hi: 'पानी', en: 'Water' }, go: { hi: 'पानी पर चलती है', en: 'goes on the water' } },
+      { id: 'sky', icon: '☁️', name: { hi: 'आसमान', en: 'Sky' }, go: { hi: 'आसमान में उड़ता है', en: 'flies in the sky' } }
+    ];
+    this.rides = [
+      { id: 'car', icon: '🚗', place: 'road', name: { hi: 'गाड़ी', en: 'the car' } },
+      { id: 'bus', icon: '🚌', place: 'road', name: { hi: 'बस', en: 'the bus' } },
+      { id: 'cycle', icon: '🚲', place: 'road', name: { hi: 'साइकिल', en: 'the bicycle' } },
+      { id: 'auto', icon: '🛺', place: 'road', name: { hi: 'ऑटो रिक्शा', en: 'the auto rickshaw' } },
+      { id: 'boat', icon: '⛵', place: 'water', name: { hi: 'नाव', en: 'the boat' } },
+      { id: 'ship', icon: '🚢', place: 'water', name: { hi: 'जहाज़', en: 'the ship' } },
+      { id: 'canoe', icon: '🛶', place: 'water', name: { hi: 'डोंगी', en: 'the canoe' } },
+      { id: 'plane', icon: '✈️', place: 'sky', name: { hi: 'हवाई जहाज़', en: 'the aeroplane' } },
+      { id: 'helicopter', icon: '🚁', place: 'sky', name: { hi: 'हेलिकॉप्टर', en: 'the helicopter' } },
+      { id: 'rocket', icon: '🚀', place: 'sky', name: { hi: 'रॉकेट', en: 'the rocket' } }
+    ];
+  }
+
+  // Two rides for each of the three places, so road, water and sky all come up
+  buildRound() {
+    const picked = [];
+    this.places.forEach((place) => {
+      GamePlayKit.sample(this.rides.filter((r) => r.place === place.id), 2).forEach((r) => picked.push(r));
+    });
+    return GamePlayKit.shuffle(picked).map((ride) => ({ ride: ride }));
+  }
+
+  rightPick() {
+    return this.current().ride.place;
+  }
+
+  placeOf(ride) {
+    return this.places.filter((p) => p.id === ride.place)[0];
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    const q = this.current();
+    if (!q) return null;
+    return { hi: 'यह है ' + q.ride.name.hi + '। यह कहाँ चलती है?', en: 'This is ' + q.ride.name.en + '. Where does it go?' };
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const place = this.placeOf(q.ride);
+    const headerTitle = lang === 'hi' ? '🚗 सवारी: सड़क, पानी या आसमान?' : '🚗 Sawari: Road, Water or Sky?';
+    this.container.innerHTML = `
+      <div class="game-sawari vedic-theme">
+        <div class="sawari-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="scene-card sawari-stage ${this.solved ? 'is-solved sawari-go-' + place.id : ''}">
+          <div class="scene-card-row" aria-hidden="true">
+            <span class="scene-card-main sawari-ride">${q.ride.icon}</span>
+          </div>
+          <div class="scene-card-caption">${GamePlayKit.capitalise(q.ride.name[lang] || q.ride.name.en)}</div>
+        </div>
+        <div class="quiz-pick-row">
+          ${this.places.map((p) => `
+            <button class="quiz-pick-btn sawari-pick sawari-pick-${p.id} ${this.solved && p.id === place.id ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && p.id === place.id ? 'hint-glow' : ''}" data-pick="${p.id}">
+              <span class="quiz-pick-icon">${p.icon}</span>
+              <span class="quiz-pick-name">${p.name[lang] || p.name.en}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindPicks();
+  }
+
+  choose(placeId, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    const place = this.placeOf(q.ride);
+    if (placeId === place.id) {
+      const stage = this.container.querySelector('.scene-card');
+      if (stage) stage.classList.add('is-solved', 'sawari-go-' + place.id);
+      if (window.toddlerAudio) {
+        if (place.id === 'water') window.toddlerAudio.playWaterSplash();
+        else window.toddlerAudio.playTempleBell(1046.5);
+      }
+      this.answeredRight(btn, {
+        hi: 'हाँ! ' + q.ride.name.hi + ' ' + place.go.hi + '!',
+        en: 'Yes! ' + GamePlayKit.capitalise(q.ride.name.en) + ' ' + place.go.en + '!'
+      });
+    } else {
+      this.answeredWrong(btn, {
+        hi: 'वहाँ नहीं! सोचो, ' + q.ride.name.hi + ' कहाँ चलती है?',
+        en: 'Not there! Think, where does ' + q.ride.name.en + ' go?'
+      }, `.quiz-pick-btn[data-pick="${place.id}"]`);
+    }
+  }
+}
+
+// ==========================================================================
+// 37. MAUSAM KA SAATHI (Weather sense: what do we need in this weather?)
+// ==========================================================================
+class MausamGame extends RoundQuizGame {
+  constructor(container) {
+    super(container, 6, 'mausam_saathi', { hi: 'शाबाश! आप हर मौसम के लिए तैयार हैं!', en: 'Well done! You are ready for every kind of weather!' });
+    this.weathers = [
+      { id: 'rain', icon: '🌧️', say: { hi: 'बारिश हो रही है!', en: 'It is raining!' }, item: { id: 'umbrella', icon: '☂️', name: { hi: 'छाता', en: 'umbrella' } }, why: { hi: 'छाता हमें भीगने से बचाता है', en: 'An umbrella keeps us dry' } },
+      { id: 'sun', icon: '☀️', say: { hi: 'तेज़ धूप निकली है!', en: 'The sun is very bright!' }, item: { id: 'cap', icon: '🧢', name: { hi: 'टोपी', en: 'cap' } }, why: { hi: 'टोपी सिर को धूप से बचाती है', en: 'A cap shades our head from the sun' } },
+      { id: 'cold', icon: '❄️', say: { hi: 'बहुत ठंड है!', en: 'It is very cold!' }, item: { id: 'coat', icon: '🧥', name: { hi: 'गरम कोट', en: 'warm coat' } }, why: { hi: 'गरम कोट हमें ठंड से बचाता है', en: 'A warm coat keeps us cosy' } },
+      { id: 'night', icon: '🌙', say: { hi: 'रात हो गई, अँधेरा है!', en: 'It is night and it is dark!' }, item: { id: 'torch', icon: '🔦', name: { hi: 'टॉर्च', en: 'torch' } }, why: { hi: 'टॉर्च अँधेरे में रास्ता दिखाती है', en: 'A torch shows the way in the dark' } },
+      { id: 'hot', icon: '🥵', say: { hi: 'बहुत गर्मी है, प्यास लगी है!', en: 'It is very hot and we are thirsty!' }, item: { id: 'water', icon: '🥤', name: { hi: 'ठंडा पानी', en: 'cool water' } }, why: { hi: 'ठंडा पानी प्यास बुझाता है', en: 'Cool water takes the thirst away' } },
+      { id: 'wind', icon: '🌬️', say: { hi: 'तेज़ हवा चल रही है!', en: 'The wind is blowing hard!' }, item: { id: 'kite', icon: '🪁', name: { hi: 'पतंग', en: 'kite' } }, why: { hi: 'हवा में पतंग ऊँची उड़ती है', en: 'A kite flies high in the wind' } },
+      { id: 'puddle', icon: '💦', say: { hi: 'रास्ते में पानी भरा है!', en: 'There are puddles on the path!' }, item: { id: 'boots', icon: '🥾', name: { hi: 'जूते', en: 'boots' } }, why: { hi: 'जूते पैरों को गीला होने से बचाते हैं', en: 'Boots keep our feet dry' } },
+      { id: 'snow', icon: '☃️', say: { hi: 'बर्फ़ गिर रही है!', en: 'It is snowing!' }, item: { id: 'gloves', icon: '🧤', name: { hi: 'दस्ताने', en: 'gloves' } }, why: { hi: 'दस्ताने हाथों को गरम रखते हैं', en: 'Gloves keep our hands warm' } }
+    ];
+    // Pairs that would both be a fair answer, so they never appear together
+    this.tooClose = { cold: ['snow'], snow: ['cold'], rain: ['puddle'], puddle: ['rain'], sun: ['hot'], hot: ['sun'] };
+  }
+
+  buildRound() {
+    return GamePlayKit.sample(this.weathers, this.roundLength).map((weather) => {
+      const close = this.tooClose[weather.id] || [];
+      const others = this.weathers.filter((w) => w.id !== weather.id && close.indexOf(w.id) === -1).map((w) => w.item);
+      return { weather: weather, choices: GamePlayKit.shuffle([weather.item].concat(GamePlayKit.sample(others, 2))) };
+    });
+  }
+
+  rightPick() {
+    return this.current().weather.item.id;
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    const q = this.current();
+    if (!q) return null;
+    return { hi: q.weather.say.hi + ' हमें क्या चाहिए?', en: q.weather.say.en + ' What do we need?' };
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const headerTitle = lang === 'hi' ? '🌦️ मौसम का साथी: अब हमें क्या चाहिए?' : '🌦️ Mausam ka Saathi: What Do We Need Now?';
+    this.container.innerHTML = `
+      <div class="game-mausam vedic-theme">
+        <div class="mausam-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="scene-card mausam-stage mausam-is-${q.weather.id} ${this.solved ? 'is-solved' : ''}">
+          <div class="scene-card-row" aria-hidden="true">
+            <span class="scene-card-main">${q.weather.icon}</span>
+            <span class="scene-card-slot">${this.solved ? q.weather.item.icon : '❓'}</span>
+          </div>
+          <div class="scene-card-caption">${q.weather.say[lang] || q.weather.say.en}</div>
+        </div>
+        <div class="quiz-pick-row">
+          ${q.choices.map((item) => `
+            <button class="quiz-pick-btn mausam-pick ${this.solved && item.id === q.weather.item.id ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && item.id === q.weather.item.id ? 'hint-glow' : ''}" data-pick="${item.id}">
+              <span class="quiz-pick-icon">${item.icon}</span>
+              <span class="quiz-pick-name">${GamePlayKit.capitalise(item.name[lang] || item.name.en)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindPicks();
+  }
+
+  choose(itemId, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    if (itemId === q.weather.item.id) {
+      const slot = this.container.querySelector('.scene-card-slot');
+      if (slot) slot.textContent = q.weather.item.icon;
+      const stage = this.container.querySelector('.scene-card');
+      if (stage) stage.classList.add('is-solved');
+      if (window.toddlerAudio) {
+        if (q.weather.id === 'rain' || q.weather.id === 'puddle') window.toddlerAudio.playWaterSplash();
+        else window.toddlerAudio.playJalTarang(784);
+      }
+      this.answeredRight(btn, { hi: 'हाँ! ' + q.weather.why.hi + '!', en: 'Yes! ' + q.weather.why.en + '!' });
+    } else {
+      this.answeredWrong(btn, {
+        hi: 'यह नहीं! ' + q.weather.say.hi + ' सोचो, क्या काम आएगा?',
+        en: 'Not that one! ' + q.weather.say.en + ' Think, what would help?'
+      }, `.quiz-pick-btn[data-pick="${q.weather.item.id}"]`);
+    }
+  }
+}
+
 // Global Exports
 if (typeof window !== 'undefined') {
   window.BubbleGame = BubbleGame;
@@ -9459,6 +9771,9 @@ if (typeof window !== 'undefined') {
   window.KiskiAwaazGame = KiskiAwaazGame;
   window.BhaavGame = BhaavGame;
   window.SahayakGame = SahayakGame;
+  window.IndriyaGame = IndriyaGame;
+  window.SawariGame = SawariGame;
+  window.MausamGame = MausamGame;
   window.CelebrationPetalShower = CelebrationPetalShower;
 }
 
@@ -9499,6 +9814,9 @@ if (typeof module !== 'undefined' && module.exports) {
     KiskiAwaazGame,
     BhaavGame,
     SahayakGame,
+    IndriyaGame,
+    SawariGame,
+    MausamGame,
     CelebrationPetalShower,
     ToddlerPersistence,
     ToddlerRewards,

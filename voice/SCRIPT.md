@@ -234,6 +234,27 @@ named as shown, then run `npm run voice-pack`. A tick means the recording is pre
 - [ ] `voice/en/sahayak.mp3`  
   Hamare Sahayak! Give the people who help us the thing they need for their work!
 
+## 🖐️ Panch Indriya (`indriya`)
+
+- [ ] `voice/hi/indriya.mp3`  
+  पंच इन्द्रिय! हम आँखों से देखते, कानों से सुनते, नाक से सूँघते, जीभ से चखते और हाथों से छूते हैं। सही इन्द्रिय चुनो!
+- [ ] `voice/en/indriya.mp3`  
+  Panch Indriya! We see with our eyes, hear with our ears, smell with our nose, taste with our tongue and touch with our hands. Pick the right one!
+
+## 🚗 Sawari (`sawari`)
+
+- [ ] `voice/hi/sawari.mp3`  
+  सवारी! देखो कौन सी सवारी आई है, और बताओ वह सड़क पर चलती है, पानी पर या आसमान में!
+- [ ] `voice/en/sawari.mp3`  
+  Sawari! See which ride has come, and tell whether it goes on the road, on the water or in the sky!
+
+## 🌦️ Mausam ka Saathi (`mausam`)
+
+- [ ] `voice/hi/mausam.mp3`  
+  मौसम का साथी! देखो मौसम कैसा है, और वह चीज़ चुनो जो अभी हमारे काम आएगी!
+- [ ] `voice/en/mausam.mp3`  
+  Mausam ka Saathi! See what the weather is like, and pick the thing that will help us now!
+
 ## 🎴 Smriti Jodi (`smriti`)
 
 - [ ] `voice/hi/smriti.mp3`  

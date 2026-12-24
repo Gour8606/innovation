@@ -7908,3 +7908,204 @@ p {
   .gau-barn-stage .cow-avatar-card, .gau-barn-stage .calf-avatar-card { padding-inline: 28px; }
   .mandir-piece-icon { font-size: 3rem; }
 }
+
+/* ==========================================================================
+   RELEASE 5.20 — EVERYTHING ON ONE PHONE SCREEN
+   Several games stacked their answers in one tall column on a phone, so a
+   child had to scroll to reach them. Answers now sit side by side.
+   ========================================================================== */
+/* 5.17 centred these stages; when one is taller than the screen, centring hid
+   its top out of reach. "safe" keeps the top in view (older browsers ignore
+   the line and keep the earlier layout). */
+.game-stage-wrapper { justify-content: safe center; }
+
+@media (max-width: 600px) {
+  .habitat-header h2, .yoga-header h2, .sanskara-header h2, .mandir-header h2,
+  .dinacharya-header h2, .match-banner h2, .aarti-header h2 {
+    font-size: 1rem;
+    padding: 6px 12px;
+  }
+  /* Prakriti Avas: three homes in one row */
+  .game-habitat { gap: 10px; }
+  .habitat-creature-card { padding: 10px 26px; border-radius: 26px; }
+  .habitat-baskets-row { flex-wrap: nowrap; gap: 8px; width: 100%; }
+  .habitat-basket-btn { width: auto; flex: 1 1 0; min-width: 0; padding: 12px 4px; border-width: 4px; border-radius: 22px; gap: 4px; font-size: 0.82rem; }
+  .hab-icon { font-size: 2.4rem; }
+  /* Bala Yoga: poses two by two */
+  .yoga-pose-stage { padding: 12px 16px; }
+  .yoga-pills-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 94%; }
+  .yoga-pill-btn { padding: 8px 6px; font-size: 0.82rem; border-radius: 18px; }
+  /* Divya Sanskara: the two choices side by side */
+  .sanskara-story-card { padding: 12px 16px; }
+  .sanskara-choices-row { flex-wrap: nowrap; gap: 10px; width: 94%; align-items: stretch; }
+  .sanskara-choice-btn { width: auto; flex: 1 1 0; min-width: 0; padding: 12px 6px; font-size: 0.9rem; }
+  /* Mandir Shilp: a shorter building plot, pieces three across */
+  .mandir-stage { min-height: 150px; padding: 12px 20px; }
+  .mandir-tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 96%; }
+  .mandir-piece-btn { min-width: 0; padding: 8px 4px; border-radius: 16px; }
+  .mandir-piece-icon { font-size: 2.2rem; }
+  .mandir-piece-label { font-size: 0.72rem; line-height: 1.15; text-align: center; }
+  /* Dinacharya: five cards as three and two */
+  .dinacharya-tray { gap: 8px; padding: 10px 6px; margin-top: 8px; }
+  .dinacharya-tray .dinacharya-card { width: 98px; min-height: 0; padding: 8px 4px; }
+  /* Pushparchana: four places and four cards, each in one row */
+  .shape-targets-row, .shape-pieces-row { flex-wrap: nowrap; gap: 6px; padding-inline: 6px; }
+  .target-slot, .shape-card { width: auto; flex: 1 1 0; min-width: 0; height: 118px; }
+  .slot-ghost-emoji { font-size: 2.3rem; }
+  .shape-visual-icon { font-size: 2.6rem; }
+  .slot-text-label, .shape-card-title { font-size: 0.72rem; line-height: 1.15; text-align: center; }
+  /* Matki Tower: a little less padding around the pots */
+  .matki-selection-tray-zone { padding-block: 8px; }
+  .matki-loose-tray { min-height: 0; padding: 4px; gap: 8px; }
+}
+@media (max-width: 600px) {
+  /* Prakriti Seva: tulsi and its three offerings side by side */
+  .prakriti-sanctuary-zone { flex-direction: row; gap: 10px; margin-bottom: 0; }
+  .prakriti-tools-tray { gap: 6px; }
+  .prakriti-tool-btn { padding: 6px 10px; font-size: 0.85rem; }
+  /* Dhyana: a smaller Kanha and lotus so the mood cards are in reach */
+  .dhyana-stage-center { gap: 8px; margin: 0; }
+  .dhyana-avatar-wrap { flex-direction: row; gap: 10px; padding: 8px 16px; min-width: 0; border-radius: 26px; }
+  .dhyana-krishna-svg { width: 84px; height: 84px; }
+  .breathing-lotus-visual { transform: scale(0.72); margin-block: -18px; }
+}
+@media (max-width: 600px) and (max-height: 700px) {
+  .game-stage-wrapper { gap: 10px; }
+}
+@media (max-width: 600px) {
+  /* Prakriti Seva: the four colour baskets in one row */
+  .prakriti-sorting-zone .color-baskets-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .color-basket-slot { padding: 6px 2px; min-width: 0; }
+  .basket-color-title { font-size: 0.7rem; }
+  .basket-subtitle { font-size: 0.62rem; line-height: 1.1; }
+}
+
+/* ==========================================================================
+   RELEASE 5.20 — THREE MORE GAMES (senses, rides, weather)
+   One shared picture card: the thing in question, an empty place for the
+   answer, and the words underneath.
+   ========================================================================== */
+.game-indriya, .game-sawari, .game-mausam {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 18px 16px 36px;
+  min-height: 100%;
+}
+.indriya-header h2, .sawari-header h2, .mausam-header h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #78350F;
+  background: rgba(255, 251, 235, 0.94);
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 3px solid #FDE68A;
+  text-align: center;
+}
+.game-root[data-game="indriya"],
+.game-root[data-game="sawari"],
+.game-root[data-game="mausam"] {
+  background:
+    radial-gradient(circle at 9% 14%, var(--scene-glow) 0, var(--scene-glow) 46px, transparent 47px),
+    radial-gradient(circle at 91% 22%, var(--scene-glow) 0, var(--scene-glow) 30px, transparent 31px),
+    radial-gradient(circle at 82% 84%, var(--scene-glow) 0, var(--scene-glow) 62px, transparent 63px),
+    radial-gradient(circle at 14% 88%, var(--scene-glow) 0, var(--scene-glow) 24px, transparent 25px),
+    radial-gradient(ellipse at 50% 115%, var(--scene-b) 0, transparent 62%),
+    linear-gradient(165deg, var(--scene-a) 0%, var(--scene-b) 100%);
+}
+.game-root[data-game="indriya"] { --scene-a: #FFEDD5; --scene-b: #DDD6FE; }
+.game-root[data-game="sawari"]  { --scene-a: #BAE6FD; --scene-b: #FDE68A; }
+.game-root[data-game="mausam"]  { --scene-a: #E0E7FF; --scene-b: #A5F3FC; }
+
+.scene-card {
+  --card: #8B5CF6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 30px 14px;
+  max-width: min(100%, 460px);
+  background: rgba(255, 255, 255, 0.93);
+  border: 4px solid var(--card);
+  border-radius: 36px;
+  box-shadow: 0 10px 26px rgba(30, 41, 59, 0.14);
+  overflow: hidden;
+}
+.sawari-stage { --card: #0284C7; min-width: min(100%, 300px); }
+.mausam-stage { --card: #0891B2; }
+.scene-card-row { display: flex; align-items: center; gap: 14px; }
+.scene-card-main { font-size: 5.4rem; line-height: 1.1; }
+.scene-card-slot {
+  width: 84px;
+  height: 84px;
+  border-radius: 26px;
+  border: 4px dashed var(--card);
+  background: #F8FAFC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  transition: font-size 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
+}
+.scene-card.is-solved .scene-card-slot { font-size: 3.4rem; border-style: solid; border-color: #10B981; background: #ECFDF5; }
+.scene-card-caption {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #1E293B;
+  text-align: center;
+  text-wrap: balance;
+}
+.quiz-pick-btn.indriya-pick { border-color: #8B5CF6; }
+.quiz-pick-btn.mausam-pick { border-color: #0891B2; }
+
+/* Sawari: the three places are little landscapes, and the ride sets off on a right answer */
+.quiz-pick-btn.sawari-pick-road  { border-color: #64748B; background: linear-gradient(180deg, #F1F5F9 55%, #CBD5E1 100%); }
+.quiz-pick-btn.sawari-pick-water { border-color: #0284C7; background: linear-gradient(180deg, #E0F2FE 45%, #7DD3FC 100%); }
+.quiz-pick-btn.sawari-pick-sky   { border-color: #6366F1; background: linear-gradient(180deg, #C7D2FE 0%, #EEF2FF 70%); }
+.sawari-ride { display: inline-block; }
+.sawari-go-road .sawari-ride  { animation: sawari-drive 1.5s ease-in-out 0.2s 2; }
+.sawari-go-water .sawari-ride { animation: sawari-float 1.5s ease-in-out 0.2s 2; }
+.sawari-go-sky .sawari-ride   { animation: sawari-fly 1.5s ease-in-out 0.2s 2; }
+@keyframes sawari-drive {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-46px); }
+  75% { transform: translateX(46px); }
+}
+@keyframes sawari-float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-26px, 5px) rotate(-7deg); }
+  75% { transform: translate(26px, 5px) rotate(7deg); }
+}
+@keyframes sawari-fly {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(18px, -22px) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sawari-go-road .sawari-ride, .sawari-go-water .sawari-ride, .sawari-go-sky .sawari-ride { animation: none; }
+}
+
+@media (max-width: 600px) {
+  .indriya-header h2, .sawari-header h2, .mausam-header h2 { font-size: 1.05rem; padding: 8px 14px; }
+  .game-indriya, .game-sawari, .game-mausam { gap: 12px; padding: 12px 12px 28px; }
+  .scene-card { padding: 12px 18px; }
+  .scene-card-main { font-size: 4.4rem; }
+  .scene-card-slot { width: 70px; height: 70px; }
+  .scene-card-caption { font-size: 1.05rem; }
+}
+@media (max-height: 520px) {
+  .game-indriya, .game-sawari, .game-mausam { gap: 6px; padding: 6px 12px 12px; }
+  .indriya-header h2, .sawari-header h2, .mausam-header h2 { font-size: 1rem; padding: 5px 14px; border-width: 2px; }
+  .scene-card { padding: 6px 22px; border-radius: 24px; max-width: min(100%, 620px); }
+  .scene-card-main { font-size: 2.8rem; }
+  .scene-card-slot { width: 50px; height: 50px; font-size: 1.4rem; border-width: 3px; border-radius: 16px; }
+  .scene-card.is-solved .scene-card-slot { font-size: 2rem; }
+  .scene-card-caption { font-size: 0.95rem; }
+}
+@media (min-width: 1100px) and (min-height: 700px) {
+  .game-indriya, .game-sawari, .game-mausam { zoom: 1.22; }
+}
+@media (min-width: 1600px) and (min-height: 900px) {
+  .game-indriya, .game-sawari, .game-mausam { zoom: 1.5; }
+}
