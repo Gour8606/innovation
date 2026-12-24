@@ -53,6 +53,9 @@ const GAME_CATALOG = [
   { key: 'bhojan', icon: '🍽️', name: { hi: 'भोजन सेवा', en: 'Bhojan Seva' }, sub: { hi: 'किसे क्या खाना पसंद है?', en: 'Who Likes to Eat What?' }, hint: { hi: 'भूखे मित्र को सही भोजन दो! 🍽️', en: 'Give the hungry friend its food! 🍽️' } },
   { key: 'tulna', icon: '⚖️', name: { hi: 'ज़्यादा-कम', en: 'Zyada-Kam' }, sub: { hi: 'किसमें ज़्यादा, किसमें कम?', en: 'Which Has More or Fewer?' }, hint: { hi: 'ज़्यादा या कम वाली थाली छुओ! ⚖️', en: 'Tap the plate with more or fewer! ⚖️' } },
   { key: 'aadha', icon: '🧩', name: { hi: 'आधा-आधा', en: 'Aadha-Aadha' }, sub: { hi: 'चित्र का दूसरा आधा ढूँढो', en: 'Find the Other Half' }, hint: { hi: 'चित्र का दूसरा आधा चुनो! 🧩', en: 'Pick the other half of the picture! 🧩' } },
+  { key: 'awaaz', icon: '👂', name: { hi: 'किसकी आवाज़', en: 'Kiski Awaaz' }, sub: { hi: 'सुनो और पहचानो', en: 'Listen and Find Who' }, hint: { hi: 'भोंपू छुओ, सुनो और पहचानो! 👂', en: 'Tap the speaker, listen and pick! 👂' } },
+  { key: 'bhaav', icon: '😊', name: { hi: 'मन के भाव', en: 'Man ke Bhaav' }, sub: { hi: 'तब मन कैसा होता है?', en: 'How Does It Feel?' }, hint: { hi: 'सही भाव वाला चेहरा चुनो! 😊', en: 'Pick the face that fits! 😊' } },
+  { key: 'sahayak', icon: '🤝', name: { hi: 'हमारे सहायक', en: 'Hamare Sahayak' }, sub: { hi: 'किसे क्या चाहिए?', en: 'Who Needs What?' }, hint: { hi: 'सहायक को उसका सामान दो! 🤝', en: 'Give the helper the right thing! 🤝' } },
   { key: 'smriti', icon: '🎴', name: { hi: 'स्मृति जोड़ी', en: 'Smriti Jodi' }, sub: { hi: 'एक जैसे पत्तों की जोड़ी', en: 'Memory Matching Pairs' }, hint: { hi: 'दो पत्ते पलटो और जोड़ी ढूँढो! 🎴', en: 'Turn two cards and find the pair! 🎴' } }
 ];
 
@@ -202,7 +205,10 @@ class ToddlerApp {
       taal: TaalSangatGame,
       bhojan: BhojanSevaGame,
       tulna: TulnaGame,
-      aadha: AadhaJodGame
+      aadha: AadhaJodGame,
+      awaaz: KiskiAwaazGame,
+      bhaav: BhaavGame,
+      sahayak: SahayakGame
     };
 
     // Commercial Memory Object Pools (Zero runtime GC stutter)
@@ -1534,6 +1540,18 @@ class ToddlerApp {
       aadha: {
         hi: "आधा-आधा! चित्र आधा ही दिख रहा है। नीचे से उसका दूसरा आधा ढूँढकर चित्र पूरा करो!",
         en: "Aadha-Aadha! Only half the picture is showing. Find its other half below to make it whole!"
+      },
+      awaaz: {
+        hi: "किसकी आवाज़! कान लगाकर सुनो और बताओ यह आवाज़ किसकी है!",
+        en: "Kiski Awaaz! Listen closely and tell whose voice it is!"
+      },
+      bhaav: {
+        hi: "मन के भाव! देखो क्या हुआ, और बताओ तब मन कैसा होता है!",
+        en: "Man ke Bhaav! See what happened, and tell how it feels!"
+      },
+      sahayak: {
+        hi: "हमारे सहायक! जो लोग हमारी मदद करते हैं, उन्हें उनके काम का सामान दो!",
+        en: "Hamare Sahayak! Give the people who help us the thing they need for their work!"
       }
     };
   }

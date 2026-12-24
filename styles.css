@@ -7720,3 +7720,191 @@ p {
   .aadha-picture { font-size: 3.6rem; }
   .quiz-pick-btn.aadha-pick { font-size: 2.8rem; min-height: 84px; }
 }
+
+/* ==========================================================================
+   RELEASE 5.18 — THREE MORE GAMES (listening, feelings, helpers)
+   They reuse the quiz pieces from 5.17; only the stage of each is new.
+   ========================================================================== */
+.game-awaaz, .game-bhaav, .game-sahayak {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 18px 16px 36px;
+  min-height: 100%;
+}
+.awaaz-header h2, .bhaav-header h2, .sahayak-header h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #78350F;
+  background: rgba(255, 251, 235, 0.94);
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 3px solid #FDE68A;
+  text-align: center;
+}
+.game-root[data-game="awaaz"],
+.game-root[data-game="bhaav"],
+.game-root[data-game="sahayak"] {
+  background:
+    radial-gradient(circle at 9% 14%, var(--scene-glow) 0, var(--scene-glow) 46px, transparent 47px),
+    radial-gradient(circle at 91% 22%, var(--scene-glow) 0, var(--scene-glow) 30px, transparent 31px),
+    radial-gradient(circle at 82% 84%, var(--scene-glow) 0, var(--scene-glow) 62px, transparent 63px),
+    radial-gradient(circle at 14% 88%, var(--scene-glow) 0, var(--scene-glow) 24px, transparent 25px),
+    radial-gradient(ellipse at 50% 115%, var(--scene-b) 0, transparent 62%),
+    linear-gradient(165deg, var(--scene-a) 0%, var(--scene-b) 100%);
+}
+.game-root[data-game="awaaz"]   { --scene-a: #CFFAFE; --scene-b: #FEF08A; }
+.game-root[data-game="bhaav"]   { --scene-a: #FEF3C7; --scene-b: #FBCFE8; }
+.game-root[data-game="sahayak"] { --scene-a: #DBEAFE; --scene-b: #D9F99D; }
+
+/* 32. Kiski Awaaz: one big speaker the child taps to hear the call */
+.awaaz-speaker {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  border: 6px solid #0891B2;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #ECFEFF 55%, #A5F3FC 100%);
+  box-shadow: 0 8px 0 #0E7490, 0 18px 30px rgba(14, 116, 144, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: inherit;
+  position: relative;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.awaaz-speaker:active { transform: translateY(6px); box-shadow: 0 2px 0 #0E7490, 0 8px 14px rgba(14, 116, 144, 0.25); }
+.awaaz-speaker-icon { font-size: 5rem; line-height: 1.1; }
+.awaaz-speaker-label { font-size: 1rem; font-weight: 800; color: #155E75; }
+/* Rings travel outward while the call is playing */
+.awaaz-speaker::before, .awaaz-speaker::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 4px solid #22D3EE;
+  opacity: 0;
+  pointer-events: none;
+}
+.awaaz-speaker.is-playing::before { animation: awaaz-ring 0.8s ease-out 2; }
+.awaaz-speaker.is-playing::after { animation: awaaz-ring 0.8s ease-out 0.25s 2; }
+.awaaz-speaker.is-playing .awaaz-speaker-icon { animation: awaaz-shake 0.4s ease-in-out 4; }
+@keyframes awaaz-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+@keyframes awaaz-shake {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.12) rotate(-6deg); }
+}
+.awaaz-speaker.is-revealed { border-color: #10B981; background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #ECFDF5 60%, #A7F3D0 100%); box-shadow: 0 8px 0 #047857, 0 18px 30px rgba(4, 120, 87, 0.22); }
+.awaaz-speaker.is-revealed .awaaz-speaker-label { color: #065F46; font-size: 1.15rem; }
+
+/* 33. Man ke Bhaav and 34. Hamare Sahayak share one card: a picture, then words */
+.bhaav-stage, .sahayak-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 30px 14px;
+  max-width: min(100%, 460px);
+  background: rgba(255, 255, 255, 0.93);
+  border: 4px solid #F472B6;
+  border-radius: 36px;
+  box-shadow: 0 10px 26px rgba(190, 24, 93, 0.14);
+}
+.sahayak-stage { border-color: #60A5FA; box-shadow: 0 10px 26px rgba(29, 78, 216, 0.14); }
+.bhaav-scene, .sahayak-scene { display: flex; align-items: center; gap: 14px; }
+.bhaav-moment, .sahayak-person { font-size: 5.4rem; line-height: 1.1; }
+.bhaav-face, .sahayak-tool {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 4px dashed #F472B6;
+  background: #FFF1F2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  transition: font-size 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
+}
+.sahayak-tool { border-color: #60A5FA; background: #EFF6FF; border-radius: 26px; }
+.bhaav-stage.is-felt .bhaav-face, .sahayak-stage.is-helped .sahayak-tool { font-size: 3.4rem; border-style: solid; border-color: #10B981; background: #ECFDF5; }
+.sahayak-stage.is-helped .sahayak-person { animation: bhojan-munch 0.42s ease-in-out 3; }
+.bhaav-caption, .sahayak-name {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #9D174D;
+  text-align: center;
+  text-wrap: balance;
+}
+.sahayak-name { color: #1E3A8A; font-size: 1.3rem; }
+.sahayak-work { font-size: 1rem; font-weight: 700; color: #475569; text-align: center; }
+.quiz-pick-btn.bhaav-pick { border-color: #F472B6; border-radius: 50% 50% 46% 46%; }
+.quiz-pick-btn.sahayak-pick { border-color: #60A5FA; }
+
+@media (max-width: 600px) {
+  .awaaz-header h2, .bhaav-header h2, .sahayak-header h2 { font-size: 1.05rem; padding: 8px 14px; }
+  .game-awaaz, .game-bhaav, .game-sahayak { gap: 12px; padding: 12px 12px 28px; }
+  .awaaz-speaker { width: 160px; height: 160px; }
+  .awaaz-speaker-icon { font-size: 4.2rem; }
+  .bhaav-stage, .sahayak-stage { padding: 12px 18px; }
+  .bhaav-moment, .sahayak-person { font-size: 4.4rem; }
+  .bhaav-face, .sahayak-tool { width: 70px; height: 70px; }
+  .bhaav-caption { font-size: 1.05rem; }
+}
+@media (max-height: 520px) {
+  .game-awaaz, .game-bhaav, .game-sahayak { gap: 6px; padding: 6px 12px 12px; }
+  .awaaz-header h2, .bhaav-header h2, .sahayak-header h2 { font-size: 1rem; padding: 5px 14px; border-width: 2px; }
+  .awaaz-speaker { width: 104px; height: 104px; border-width: 4px; box-shadow: 0 5px 0 #0E7490; }
+  .awaaz-speaker-icon { font-size: 2.6rem; }
+  .awaaz-speaker-label { font-size: 0.75rem; }
+  .bhaav-stage, .sahayak-stage { padding: 6px 22px; border-radius: 24px; max-width: min(100%, 620px); }
+  .bhaav-moment, .sahayak-person { font-size: 2.8rem; }
+  .bhaav-face, .sahayak-tool { width: 50px; height: 50px; font-size: 1.4rem; border-width: 3px; }
+  .bhaav-stage.is-felt .bhaav-face, .sahayak-stage.is-helped .sahayak-tool { font-size: 2rem; }
+  .bhaav-caption, .sahayak-name { font-size: 0.95rem; }
+  .sahayak-work { font-size: 0.8rem; }
+}
+@media (min-width: 1100px) and (min-height: 700px) {
+  .game-awaaz, .game-bhaav, .game-sahayak { zoom: 1.22; }
+}
+@media (min-width: 1600px) and (min-height: 900px) {
+  .game-awaaz, .game-bhaav, .game-sahayak { zoom: 1.5; }
+}
+
+/* ==========================================================================
+   RELEASE 5.18 — OLDER GAMES, BIGGER PICTURES
+   ========================================================================== */
+/* Shringar: Kanha was a 95px figure in a stage several times that size.
+   The figure now grows with the screen, in both directions. */
+#shringar-avatar-svg {
+  width: min(300px, 56vw, 34vh);
+  height: min(300px, 56vw, 34vh);
+}
+.shringar-avatar-wrap { width: auto; max-height: none; }
+
+/* Mandir Shilp: pieces are pictures first, words second */
+.mandir-piece-btn { min-width: 96px; padding: 10px 12px; }
+.mandir-piece-icon { font-size: 2.6rem; line-height: 1.1; }
+.mandir-piece-label { font-size: 0.9rem; }
+
+@media (min-width: 1100px) and (min-height: 700px) {
+  /* Pushparchana: larger cards to drag, larger places to drop them */
+  .target-slot { width: 184px; height: 204px; }
+  .shape-card { width: 184px; height: 194px; }
+  .slot-ghost-emoji { font-size: 4.6rem; }
+  .slot-dashed-outline { transform: scale(1.3); }
+  .shape-visual-icon { font-size: 5rem; }
+  .shape-card-title, .slot-text-label { font-size: 1.2rem; }
+  .shape-targets-row, .shape-pieces-row { gap: 28px; max-width: 1000px; }
+  /* Gau Seva: the cow and calf at a size worth looking at */
+  .gau-barn-stage .toddler-svg { width: 150px; height: 150px; }
+  .gau-barn-stage .calf-avatar-card .toddler-svg { width: 120px; height: 120px; }
+  .gau-barn-stage, .gau-barn-stage .cow-avatar-card, .gau-barn-stage .calf-avatar-card { height: auto; width: auto; }
+  .gau-barn-stage .cow-avatar-card, .gau-barn-stage .calf-avatar-card { padding-inline: 28px; }
+  .mandir-piece-icon { font-size: 3rem; }
+}

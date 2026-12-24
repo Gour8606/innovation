@@ -213,6 +213,27 @@ named as shown, then run `npm run voice-pack`. A tick means the recording is pre
 - [ ] `voice/en/aadha.mp3`  
   Aadha-Aadha! Only half the picture is showing. Find its other half below to make it whole!
 
+## 👂 Kiski Awaaz (`awaaz`)
+
+- [ ] `voice/hi/awaaz.mp3`  
+  किसकी आवाज़! कान लगाकर सुनो और बताओ यह आवाज़ किसकी है!
+- [ ] `voice/en/awaaz.mp3`  
+  Kiski Awaaz! Listen closely and tell whose voice it is!
+
+## 😊 Man ke Bhaav (`bhaav`)
+
+- [ ] `voice/hi/bhaav.mp3`  
+  मन के भाव! देखो क्या हुआ, और बताओ तब मन कैसा होता है!
+- [ ] `voice/en/bhaav.mp3`  
+  Man ke Bhaav! See what happened, and tell how it feels!
+
+## 🤝 Hamare Sahayak (`sahayak`)
+
+- [ ] `voice/hi/sahayak.mp3`  
+  हमारे सहायक! जो लोग हमारी मदद करते हैं, उन्हें उनके काम का सामान दो!
+- [ ] `voice/en/sahayak.mp3`  
+  Hamare Sahayak! Give the people who help us the thing they need for their work!
+
 ## 🎴 Smriti Jodi (`smriti`)
 
 - [ ] `voice/hi/smriti.mp3`  

@@ -141,7 +141,10 @@ const expectedGames = [
   'TaalSangatGame',
   'BhojanSevaGame',
   'TulnaGame',
-  'AadhaJodGame'
+  'AadhaJodGame',
+  'KiskiAwaazGame',
+  'BhaavGame',
+  'SahayakGame'
 ];
 
 expectedGames.forEach((gameClass) => {
@@ -298,7 +301,7 @@ assert(stylesCode.includes('.bhramari-bee-flight'), 'styles.css defines bhramari
 assert(appCode.includes('speakCurrentGameGuidance('), 'app.js implements speakCurrentGameGuidance() for instant audio instructions');
 assert(appCode.includes('initGameGuidance()'), 'app.js implements initGameGuidance() with bilingual instructions');
 assert(appCode.includes('openRewardsModal('), 'app.js implements openRewardsModal() for Lila Sticker Album');
-const allGames = ['bubbles', 'peekaboo', 'xylophone', 'aarti', 'shapes', 'sparkles', 'shringar', 'akshara', 'prakriti', 'dhyana', 'matki', 'bhuta', 'utsava', 'vadya', 'pattern', 'dinacharya', 'habitat', 'yoga', 'ritu', 'kolam', 'sanskara', 'mandir', 'ginti', 'chhaya', 'smriti', 'alag', 'rang', 'taal', 'bhojan', 'tulna', 'aadha'];
+const allGames = ['bubbles', 'peekaboo', 'xylophone', 'aarti', 'shapes', 'sparkles', 'shringar', 'akshara', 'prakriti', 'dhyana', 'matki', 'bhuta', 'utsava', 'vadya', 'pattern', 'dinacharya', 'habitat', 'yoga', 'ritu', 'kolam', 'sanskara', 'mandir', 'ginti', 'chhaya', 'smriti', 'alag', 'rang', 'taal', 'bhojan', 'tulna', 'aadha', 'awaaz', 'bhaav', 'sahayak'];
 allGames.forEach(g => {
   assert(appCode.includes(`${g}: {`), `app.js defines complete verbal guidance for game '${g}'`);
 });
@@ -761,6 +764,31 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   assert(quizOk, 'Bhojan Seva, Zyada-Kam and Aadha-Aadha: every question has exactly one right answer among distinct choices');
   assert(new Set(bhojan.friends.map((f) => f.food.id)).size === bhojan.friends.length, 'Bhojan Seva: no two friends share a food, so a wrong choice is never also right');
   assert(G.GamePlayKit.capitalise('the cow') === 'The cow', 'Sentences that start with a name are capitalised');
+
+  // v5.18: listening, feelings and helpers
+  const awaaz = new G.KiskiAwaazGame({});
+  const bhaav = new G.BhaavGame({});
+  const sahayak = new G.SahayakGame({});
+  let quiz518 = true;
+  for (let run = 0; run < 200; run++) {
+    [[awaaz, (q) => q.caller.id], [bhaav, (q) => q.moment.feel], [sahayak, (q) => q.helper.tool.id]].forEach((pair) => {
+      const game = pair[0];
+      game.round = game.buildRound();
+      if (game.round.length !== game.roundLength) quiz518 = false;
+      game.round.forEach((q, i) => {
+        game.qIdx = i;
+        const ids = q.choices.map((c) => c.id);
+        if (ids.length !== 3 || new Set(ids).size !== 3 || ids.indexOf(game.rightPick()) === -1 || game.rightPick() !== pair[1](q)) quiz518 = false;
+      });
+    });
+    if (new Set(bhaav.round.map((q) => q.moment.feel)).size !== 6) quiz518 = false;
+  }
+  assert(quiz518, 'Kiski Awaaz, Man ke Bhaav and Hamare Sahayak: every question has exactly one right answer among distinct choices');
+  assert(bhaav.moments.every((m) => bhaav.feelings[m.feel] && bhaav.kindWords(m.feel)), 'Man ke Bhaav: every moment names a known feeling that has kind words');
+  assert(Object.keys(bhaav.feelings).every((id) => bhaav.moments.filter((m) => m.feel === id).length >= 2), 'Man ke Bhaav: every feeling has at least two moments');
+  const audioSrc518 = fs.readFileSync(path.join(__dirname, 'audio.js'), 'utf8');
+  assert(awaaz.callers.every((c) => audioSrc518.indexOf("n === '" + c.sound + "'") !== -1), 'Kiski Awaaz: every caller has its own sound, none falls back to the default call');
+  assert(new Set(sahayak.helpers.map((h) => h.tool.id)).size === sahayak.helpers.length, 'Hamare Sahayak: no two helpers share a tool');
 
   // v5.16: in fullscreen nothing a child presses reaches the browser
   const guard = appCode.slice(appCode.indexOf('  bindFullscreenGuard() {'), appCode.indexOf('  armHistoryTrap() {'));

@@ -217,6 +217,24 @@ const ToddlerRewards = {
       icon: '🧩',
       title: { hi: 'चित्र जोड़', en: 'Picture Mender' },
       desc: { hi: 'हर चित्र का दूसरा आधा ढूँढा!', en: 'Found the other half of every picture!' }
+    },
+    {
+      id: 'awaaz_shrota',
+      icon: '👂',
+      title: { hi: 'तेज़ कान', en: 'Sharp Ears' },
+      desc: { hi: 'हर आवाज़ सुनकर पहचानी!', en: 'Knew every call just by listening!' }
+    },
+    {
+      id: 'bhaav_mitra',
+      icon: '😊',
+      title: { hi: 'भाव मित्र', en: 'Feelings Friend' },
+      desc: { hi: 'मन के सब भाव पहचाने!', en: 'Named every feeling!' }
+    },
+    {
+      id: 'sahayak_mitra',
+      icon: '🤝',
+      title: { hi: 'सहायक मित्र', en: 'Helpers\' Friend' },
+      desc: { hi: 'हर सहायक को उसका सामान दिया!', en: 'Gave every helper the right thing!' }
     }
   ],
 
@@ -9083,6 +9101,327 @@ class AadhaJodGame extends RoundQuizGame {
   }
 }
 
+// ==========================================================================
+// 32. KISKI AWAAZ (Listening: hear a call, find who made it)
+// ==========================================================================
+class KiskiAwaazGame extends RoundQuizGame {
+  constructor(container) {
+    super(container, 6, 'awaaz_shrota', { hi: 'शाबाश! आपके कान बहुत तेज़ हैं!', en: 'Well done! You have such sharp ears!' });
+    this.callers = [
+      { id: 'cow', icon: '🐄', sound: 'cow', name: { hi: 'गऊ माता', en: 'the cow' } },
+      { id: 'peacock', icon: '🦚', sound: 'peacock', name: { hi: 'मोर', en: 'the peacock' } },
+      { id: 'elephant', icon: '🐘', sound: 'elephant', name: { hi: 'हाथी', en: 'the elephant' } },
+      { id: 'goat', icon: '🐐', sound: 'goat', name: { hi: 'बकरी', en: 'the goat' } },
+      { id: 'horse', icon: '🐴', sound: 'horse', name: { hi: 'घोड़ा', en: 'the horse' } },
+      { id: 'parrot', icon: '🦜', sound: 'parrot', name: { hi: 'तोता', en: 'the parrot' } },
+      { id: 'monkey', icon: '🐒', sound: 'monkey', name: { hi: 'बन्दर', en: 'the monkey' } },
+      { id: 'bee', icon: '🐝', sound: 'bee', name: { hi: 'मधुमक्खी', en: 'the bee' } }
+    ];
+  }
+
+  buildRound() {
+    return GamePlayKit.sample(this.callers, this.roundLength).map((caller) => {
+      const others = this.callers.filter((c) => c.id !== caller.id);
+      return { caller: caller, choices: GamePlayKit.shuffle([caller].concat(GamePlayKit.sample(others, 2))) };
+    });
+  }
+
+  rightPick() {
+    return this.current().caller.id;
+  }
+
+  // The app speaks this after the guidance when the game opens, so it only points
+  // at the speaker; the call itself plays when the child taps it.
+  openingPrompt() {
+    return { hi: 'बड़ा भोंपू छुओ और सुनो। यह किसकी आवाज़ है?', en: 'Tap the big speaker and listen. Whose voice is this?' };
+  }
+
+  // Later questions: ask first, then let the call play once the words are done
+  askQuestion() {
+    const q = this.current();
+    if (!window.toddlerAudio) return;
+    window.toddlerAudio.speak({ hi: 'सुनो! यह किसकी आवाज़ है?', en: 'Listen! Whose voice is this?' }, () => {
+      if (this.current() === q && !this.solved) this.playCall();
+    });
+  }
+
+  playCall() {
+    const q = this.current();
+    if (!q) return;
+    if (window.toddlerAudio) window.toddlerAudio.playAnimalSound(q.caller.sound);
+    const speaker = this.container.querySelector('.awaaz-speaker');
+    if (speaker) {
+      speaker.classList.add('is-playing');
+      this.timers.later(() => speaker.classList.remove('is-playing'), 1600);
+    }
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const headerTitle = lang === 'hi' ? '👂 किसकी आवाज़: सुनो और पहचानो!' : '👂 Kiski Awaaz: Listen and Find Who It Is!';
+    this.container.innerHTML = `
+      <div class="game-awaaz vedic-theme">
+        <div class="awaaz-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <button class="awaaz-speaker ${this.solved ? 'is-revealed' : ''}" aria-label="${lang === 'hi' ? 'आवाज़ फिर सुनो' : 'Hear the sound again'}">
+          <span class="awaaz-speaker-icon">${this.solved ? q.caller.icon : '🔊'}</span>
+          <span class="awaaz-speaker-label">${this.solved ? GamePlayKit.capitalise(q.caller.name[lang] || q.caller.name.en) : (lang === 'hi' ? 'छुओ और सुनो' : 'Tap to listen')}</span>
+        </button>
+        <div class="quiz-pick-row">
+          ${q.choices.map((c) => `
+            <button class="quiz-pick-btn ${this.solved && c.id === q.caller.id ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && c.id === q.caller.id ? 'hint-glow' : ''}" data-pick="${c.id}">
+              <span class="quiz-pick-icon">${c.icon}</span>
+              <span class="quiz-pick-name">${GamePlayKit.capitalise(c.name[lang] || c.name.en)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindPicks();
+    const speaker = this.container.querySelector('.awaaz-speaker');
+    if (speaker) {
+      speaker.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.playCall();
+      });
+    }
+  }
+
+  choose(callerId, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    const lang = GamePlayKit.lang();
+    if (callerId === q.caller.id) {
+      const icon = this.container.querySelector('.awaaz-speaker-icon');
+      if (icon) icon.textContent = q.caller.icon;
+      const label = this.container.querySelector('.awaaz-speaker-label');
+      if (label) label.textContent = GamePlayKit.capitalise(q.caller.name[lang] || q.caller.name.en);
+      const speaker = this.container.querySelector('.awaaz-speaker');
+      if (speaker) speaker.classList.add('is-revealed');
+      this.answeredRight(btn, {
+        hi: 'हाँ! यह ' + q.caller.name.hi + ' की आवाज़ है!',
+        en: 'Yes! That is ' + q.caller.name.en + '!'
+      });
+      // The call once more, now with the animal showing, after the praise
+      this.timers.later(() => this.playCall(), 2300);
+    } else {
+      this.answeredWrong(btn, {
+        hi: 'यह नहीं! भोंपू छूकर फिर से ध्यान से सुनो।',
+        en: 'Not this one! Tap the speaker and listen closely again.'
+      }, `.quiz-pick-btn[data-pick="${q.caller.id}"]`);
+    }
+  }
+}
+
+// ==========================================================================
+// 33. MAN KE BHAAV (Feelings: how would you feel when this happens?)
+// ==========================================================================
+class BhaavGame extends RoundQuizGame {
+  constructor(container) {
+    super(container, 6, 'bhaav_mitra', { hi: 'शाबाश! आप मन के भाव खूब समझते हैं!', en: 'Well done! You understand feelings so well!' });
+    this.feelings = {
+      happy: { id: 'happy', icon: '😀', name: { hi: 'खुश', en: 'Happy' } },
+      sad: { id: 'sad', icon: '😢', name: { hi: 'उदास', en: 'Sad' } },
+      angry: { id: 'angry', icon: '😠', name: { hi: 'गुस्सा', en: 'Angry' } },
+      sleepy: { id: 'sleepy', icon: '😴', name: { hi: 'नींद', en: 'Sleepy' } },
+      scared: { id: 'scared', icon: '😨', name: { hi: 'डर', en: 'Scared' } },
+      surprised: { id: 'surprised', icon: '😲', name: { hi: 'हैरान', en: 'Surprised' } }
+    };
+    this.moments = [
+      { id: 'laddu', icon: '🍬', feel: 'happy', text: { hi: 'माँ ने मीठा लड्डू दिया!', en: 'Mother gave a sweet laddu!' } },
+      { id: 'friend', icon: '🤗', feel: 'happy', text: { hi: 'मित्र ने गले लगाया!', en: 'A friend gave a big hug!' } },
+      { id: 'balloon', icon: '🎈', feel: 'sad', text: { hi: 'गुब्बारा उड़कर दूर चला गया।', en: 'The balloon flew far away.' } },
+      { id: 'icecream', icon: '🍦', feel: 'sad', text: { hi: 'आइसक्रीम ज़मीन पर गिर गई।', en: 'The ice cream fell on the ground.' } },
+      { id: 'snatch', icon: '🧸', feel: 'angry', text: { hi: 'किसी ने खिलौना छीन लिया।', en: 'Someone snatched the toy.' } },
+      { id: 'tower', icon: '🧱', feel: 'angry', text: { hi: 'किसी ने बनी हुई मीनार गिरा दी।', en: 'Someone knocked the tower down.' } },
+      { id: 'night', icon: '🌙', feel: 'sleepy', text: { hi: 'रात हो गई, आँखें भारी हो रही हैं।', en: 'It is night and the eyes feel heavy.' } },
+      { id: 'play', icon: '🛏️', feel: 'sleepy', text: { hi: 'दिन भर खेलकर बहुत थक गए।', en: 'So tired after playing all day.' } },
+      { id: 'thunder', icon: '⛈️', feel: 'scared', text: { hi: 'ज़ोर से बादल गरजे!', en: 'The thunder was very loud!' } },
+      { id: 'dark', icon: '🔦', feel: 'scared', text: { hi: 'अचानक बत्ती चली गई, अँधेरा हो गया!', en: 'The lights went out and it is dark!' } },
+      { id: 'gift', icon: '🎁', feel: 'surprised', text: { hi: 'डिब्बा खोला तो अंदर उपहार निकला!', en: 'The box had a present inside!' } },
+      { id: 'rainbow', icon: '🌈', feel: 'surprised', text: { hi: 'अरे! आसमान में इन्द्रधनुष निकल आया!', en: 'Oh! A rainbow appeared in the sky!' } }
+    ];
+  }
+
+  // One moment for each of the six feelings, so no feeling repeats within a round
+  buildRound() {
+    const ids = Object.keys(this.feelings);
+    return GamePlayKit.shuffle(ids).slice(0, this.roundLength).map((feelId) => {
+      const moment = GamePlayKit.sample(this.moments.filter((m) => m.feel === feelId), 1)[0];
+      const others = ids.filter((id) => id !== feelId).map((id) => this.feelings[id]);
+      return { moment: moment, choices: GamePlayKit.shuffle([this.feelings[feelId]].concat(GamePlayKit.sample(others, 2))) };
+    });
+  }
+
+  rightPick() {
+    return this.current().moment.feel;
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    const q = this.current();
+    if (!q) return null;
+    return { hi: q.moment.text.hi + ' तब मन कैसा होता है?', en: q.moment.text.en + ' How does that feel?' };
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const feeling = this.feelings[q.moment.feel];
+    const headerTitle = lang === 'hi' ? '😊 मन के भाव: तब मन कैसा होता है?' : '😊 Man ke Bhaav: How Does It Feel?';
+    this.container.innerHTML = `
+      <div class="game-bhaav vedic-theme">
+        <div class="bhaav-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="bhaav-stage ${this.solved ? 'is-felt' : ''}">
+          <div class="bhaav-scene" aria-hidden="true">
+            <span class="bhaav-moment">${q.moment.icon}</span>
+            <span class="bhaav-face">${this.solved ? feeling.icon : '❓'}</span>
+          </div>
+          <div class="bhaav-caption">${q.moment.text[lang] || q.moment.text.en}</div>
+        </div>
+        <div class="quiz-pick-row">
+          ${q.choices.map((f) => `
+            <button class="quiz-pick-btn bhaav-pick ${this.solved && f.id === feeling.id ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && f.id === feeling.id ? 'hint-glow' : ''}" data-pick="${f.id}">
+              <span class="quiz-pick-icon">${f.icon}</span>
+              <span class="quiz-pick-name">${f.name[lang] || f.name.en}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindPicks();
+  }
+
+  choose(feelId, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    const feeling = this.feelings[q.moment.feel];
+    if (feelId === feeling.id) {
+      const face = this.container.querySelector('.bhaav-face');
+      if (face) face.textContent = feeling.icon;
+      const stage = this.container.querySelector('.bhaav-stage');
+      if (stage) stage.classList.add('is-felt');
+      if (window.toddlerAudio) window.toddlerAudio.playJalTarang(784);
+      this.answeredRight(btn, this.kindWords(feeling.id));
+    } else {
+      this.answeredWrong(btn, {
+        hi: 'फिर सोचो! ' + q.moment.text.hi + ' तब मन कैसा होता है?',
+        en: 'Think again! ' + q.moment.text.en + ' How does that feel?'
+      }, `.quiz-pick-btn[data-pick="${feeling.id}"]`);
+    }
+  }
+
+  // Naming the feeling, and one gentle thing to do with it
+  kindWords(feelId) {
+    const words = {
+      happy: { hi: 'हाँ! तब मन खुश होता है। खुशी बाँटने से और बढ़ती है!', en: 'Yes! That feels happy. Sharing joy makes it grow!' },
+      sad: { hi: 'हाँ! तब मन उदास होता है। माँ के गले लग जाओ, अच्छा लगेगा।', en: 'Yes! That feels sad. A hug from mother helps.' },
+      angry: { hi: 'हाँ! तब गुस्सा आता है। गहरी साँस लो, मन शान्त हो जाएगा।', en: 'Yes! That feels angry. Take a deep breath to feel calm.' },
+      sleepy: { hi: 'हाँ! तब नींद आती है। चलो, आराम से सो जाएँ।', en: 'Yes! That feels sleepy. Time for a cosy rest.' },
+      scared: { hi: 'हाँ! तब डर लगता है। माँ का हाथ पकड़ लो, डर भाग जाएगा।', en: 'Yes! That feels scary. Hold mother\'s hand and the fear goes away.' },
+      surprised: { hi: 'हाँ! तब हम हैरान हो जाते हैं। वाह, कितना अनोखा!', en: 'Yes! That is a surprise. Wow, how wonderful!' }
+    };
+    return words[feelId];
+  }
+}
+
+// ==========================================================================
+// 34. HAMARE SAHAYAK (People who help us: who uses which thing?)
+// ==========================================================================
+class SahayakGame extends RoundQuizGame {
+  constructor(container) {
+    super(container, 6, 'sahayak_mitra', { hi: 'शाबाश! आप हमारे सब सहायकों को जानते हैं!', en: 'Well done! You know all the people who help us!' });
+    this.helpers = [
+      { id: 'doctor', icon: '🧑‍⚕️', name: { hi: 'डॉक्टर', en: 'the doctor' }, work: { hi: 'हमें स्वस्थ रखते हैं', en: 'keeps us healthy' }, tool: { id: 'stethoscope', icon: '🩺', name: { hi: 'आला', en: 'stethoscope' } } },
+      { id: 'farmer', icon: '🧑‍🌾', name: { hi: 'किसान', en: 'the farmer' }, work: { hi: 'हमारे लिए अन्न उगाते हैं', en: 'grows our food' }, tool: { id: 'tractor', icon: '🚜', name: { hi: 'ट्रैक्टर', en: 'tractor' } } },
+      { id: 'cook', icon: '🧑‍🍳', name: { hi: 'रसोइया', en: 'the cook' }, work: { hi: 'स्वादिष्ट भोजन बनाते हैं', en: 'makes tasty food' }, tool: { id: 'pan', icon: '🍳', name: { hi: 'कड़ाही', en: 'cooking pan' } } },
+      { id: 'teacher', icon: '🧑‍🏫', name: { hi: 'गुरु जी', en: 'the teacher' }, work: { hi: 'हमें पढ़ाते हैं', en: 'teaches us' }, tool: { id: 'book', icon: '📚', name: { hi: 'किताबें', en: 'books' } } },
+      { id: 'firefighter', icon: '🧑‍🚒', name: { hi: 'दमकल वाले', en: 'the firefighter' }, work: { hi: 'आग बुझाते हैं', en: 'puts out fires' }, tool: { id: 'engine', icon: '🚒', name: { hi: 'दमकल गाड़ी', en: 'fire engine' } } },
+      { id: 'painter', icon: '🧑‍🎨', name: { hi: 'चित्रकार', en: 'the artist' }, work: { hi: 'सुन्दर चित्र बनाते हैं', en: 'paints lovely pictures' }, tool: { id: 'palette', icon: '🎨', name: { hi: 'रंग', en: 'paints' } } },
+      { id: 'pilot', icon: '🧑‍✈️', name: { hi: 'पायलट', en: 'the pilot' }, work: { hi: 'हमें दूर देश ले जाते हैं', en: 'flies us far away' }, tool: { id: 'plane', icon: '✈️', name: { hi: 'हवाई जहाज़', en: 'aeroplane' } } },
+      { id: 'builder', icon: '👷', name: { hi: 'राजमिस्त्री', en: 'the builder' }, work: { hi: 'हमारे घर बनाते हैं', en: 'builds our homes' }, tool: { id: 'bricks', icon: '🧱', name: { hi: 'ईंटें', en: 'bricks' } } },
+      { id: 'postman', icon: '🧑‍💼', name: { hi: 'डाकिया', en: 'the postman' }, work: { hi: 'हमारी चिट्ठियाँ लाते हैं', en: 'brings our letters' }, tool: { id: 'letter', icon: '✉️', name: { hi: 'चिट्ठी', en: 'letter' } } },
+      { id: 'tailor', icon: '🧵', name: { hi: 'दर्ज़ी', en: 'the tailor' }, work: { hi: 'हमारे कपड़े सिलते हैं', en: 'stitches our clothes' }, tool: { id: 'scissors', icon: '✂️', name: { hi: 'कैंची', en: 'scissors' } } }
+    ];
+  }
+
+  buildRound() {
+    return GamePlayKit.sample(this.helpers, this.roundLength).map((helper) => {
+      const others = this.helpers.filter((h) => h.id !== helper.id).map((h) => h.tool);
+      return { helper: helper, choices: GamePlayKit.shuffle([helper.tool].concat(GamePlayKit.sample(others, 2))) };
+    });
+  }
+
+  rightPick() {
+    return this.current().helper.tool.id;
+  }
+
+  // Spoken by the app straight after the game's guidance (see speakCurrentGameGuidance)
+  openingPrompt() {
+    const q = this.current();
+    if (!q) return null;
+    return { hi: 'ये हैं ' + q.helper.name.hi + '। इन्हें काम के लिए क्या चाहिए?', en: 'This is ' + q.helper.name.en + '. What do they need for their work?' };
+  }
+
+  render() {
+    const lang = GamePlayKit.lang();
+    const q = this.current();
+    const headerTitle = lang === 'hi' ? '🤝 हमारे सहायक: किसे क्या चाहिए?' : '🤝 Hamare Sahayak: Who Needs What?';
+    this.container.innerHTML = `
+      <div class="game-sahayak vedic-theme">
+        <div class="sahayak-header">
+          <h2>${headerTitle}</h2>
+          ${GamePlayKit.progressDots(this.qIdx, this.round.length)}
+        </div>
+        <div class="sahayak-stage ${this.solved ? 'is-helped' : ''}">
+          <div class="sahayak-scene" aria-hidden="true">
+            <span class="sahayak-person">${q.helper.icon}</span>
+            <span class="sahayak-tool">${this.solved ? q.helper.tool.icon : '❓'}</span>
+          </div>
+          <div class="sahayak-name">${GamePlayKit.capitalise(q.helper.name[lang] || q.helper.name.en)}</div>
+          <div class="sahayak-work">${q.helper.work[lang] || q.helper.work.en}</div>
+        </div>
+        <div class="quiz-pick-row">
+          ${q.choices.map((tool) => `
+            <button class="quiz-pick-btn sahayak-pick ${this.solved && tool.id === q.helper.tool.id ? 'quiz-correct' : ''} ${!this.solved && this.hints.shouldHint() && tool.id === q.helper.tool.id ? 'hint-glow' : ''}" data-pick="${tool.id}">
+              <span class="quiz-pick-icon">${tool.icon}</span>
+              <span class="quiz-pick-name">${GamePlayKit.capitalise(tool.name[lang] || tool.name.en)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    this.bindPicks();
+  }
+
+  choose(toolId, btn) {
+    if (this.solved) return;
+    const q = this.current();
+    if (toolId === q.helper.tool.id) {
+      const tool = this.container.querySelector('.sahayak-tool');
+      if (tool) tool.textContent = q.helper.tool.icon;
+      const stage = this.container.querySelector('.sahayak-stage');
+      if (stage) stage.classList.add('is-helped');
+      if (window.toddlerAudio) window.toddlerAudio.playTempleBell(1046.5);
+      this.answeredRight(btn, {
+        hi: 'हाँ! ' + q.helper.name.hi + ' ' + q.helper.work.hi + '। धन्यवाद, ' + q.helper.name.hi + '!',
+        en: 'Yes! ' + GamePlayKit.capitalise(q.helper.name.en) + ' ' + q.helper.work.en + '. Thank you!'
+      });
+    } else {
+      this.answeredWrong(btn, {
+        hi: 'यह नहीं! सोचो, ' + q.helper.name.hi + ' ' + q.helper.work.hi + '। उन्हें क्या चाहिए?',
+        en: 'Not that one! Think, ' + q.helper.name.en + ' ' + q.helper.work.en + '. What do they need?'
+      }, `.quiz-pick-btn[data-pick="${q.helper.tool.id}"]`);
+    }
+  }
+}
+
 // Global Exports
 if (typeof window !== 'undefined') {
   window.BubbleGame = BubbleGame;
@@ -9116,6 +9455,9 @@ if (typeof window !== 'undefined') {
   window.BhojanSevaGame = BhojanSevaGame;
   window.TulnaGame = TulnaGame;
   window.AadhaJodGame = AadhaJodGame;
+  window.KiskiAwaazGame = KiskiAwaazGame;
+  window.BhaavGame = BhaavGame;
+  window.SahayakGame = SahayakGame;
   window.CelebrationPetalShower = CelebrationPetalShower;
 }
 
@@ -9153,6 +9495,9 @@ if (typeof module !== 'undefined' && module.exports) {
     BhojanSevaGame,
     TulnaGame,
     AadhaJodGame,
+    KiskiAwaazGame,
+    BhaavGame,
+    SahayakGame,
     CelebrationPetalShower,
     ToddlerPersistence,
     ToddlerRewards,
