@@ -788,6 +788,10 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   assert(Object.keys(bhaav.feelings).every((id) => bhaav.moments.filter((m) => m.feel === id).length >= 2), 'Man ke Bhaav: every feeling has at least two moments');
   const audioSrc518 = fs.readFileSync(path.join(__dirname, 'audio.js'), 'utf8');
   assert(awaaz.callers.every((c) => audioSrc518.indexOf("n === '" + c.sound + "'") !== -1), 'Kiski Awaaz: every caller has its own sound, none falls back to the default call');
+  const pack519 = JSON.parse(fs.readFileSync(path.join(__dirname, 'sounds', 'manifest.json'), 'utf8')).sounds;
+  assert(awaaz.callers.every((c) => pack519[c.sound] && fs.statSync(path.join(__dirname, 'sounds', pack519[c.sound])).size > 2000), 'Kiski Awaaz: every caller is heard in a real recording from the sound pack');
+  const credits519 = fs.readFileSync(path.join(__dirname, 'sounds', 'CREDITS.md'), 'utf8');
+  assert(Object.keys(pack519).every((name) => credits519.indexOf('`' + pack519[name] + '`') !== -1), 'Every bundled recording is credited with its source and licence in sounds/CREDITS.md');
   assert(new Set(sahayak.helpers.map((h) => h.tool.id)).size === sahayak.helpers.length, 'Hamare Sahayak: no two helpers share a tool');
 
   // v5.16: in fullscreen nothing a child presses reaches the browser

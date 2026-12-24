@@ -1,3 +1,14 @@
 {
-  "sounds": {}
+  "sounds": {
+    "bee": "bee.mp3",
+    "cow": "cow.mp3",
+    "elephant": "elephant.mp3",
+    "goat": "goat.mp3",
+    "horse": "horse.mp3",
+    "koel": "koel.mp3",
+    "parrot": "parrot.mp3",
+    "peacock": "peacock.mp3",
+    "shankha": "shankha.mp3",
+    "swan": "swan.mp3"
+  }
 }

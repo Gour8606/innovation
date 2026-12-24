@@ -31,8 +31,8 @@ A culturally authentic, infant-safe, zero-dependency progressive web application
 ---
 
 ### 🔊 Sounds
-- Every sound is generated in code. The animal calls and the shankha use a voice-like model (a wavering larynx or lip buzz shaped by moving resonances, with breath and a little echo), so they vary slightly each time.
-- For real recordings, drop files such as `sounds/cow.mp3` or `sounds/shankha.mp3` in place and run `npm run voice-pack`; the app plays them instead and keeps the synthesized sound for anything missing. See `sounds/README.md`.
+- **Real animal voices:** the cow, peacock, elephant, koel, goat, horse, swan, parrot, bee and the shankha are real recordings (freely licensed, credited in `sounds/CREDITS.md`). The calf, deer and monkey, and all instruments, are generated in code with a voice-like model.
+- To replace or add a recording, drop a file such as `sounds/calf.mp3` in place and run `npm run voice-pack`; anything without a file keeps its synthesized sound. See `sounds/README.md`.
 
 ### 🎙️ Guidance in Your Own Voice
 - In the Parent Guide (behind the grown-up gate), **Record Voice Guidance** lets a parent record each game's "how to play" line in Hindi and/or English (up to 30 seconds each).

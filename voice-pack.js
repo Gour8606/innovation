@@ -96,7 +96,7 @@ function main() {
 }
 
 // Real recordings that replace a synthesized sound: sounds/<name>.mp3
-const SOUND_NAMES = ['cow', 'calf', 'shankha', 'peacock', 'elephant', 'koel', 'goat', 'horse', 'swan', 'parrot', 'deer', 'monkey'];
+const SOUND_NAMES = ['cow', 'calf', 'shankha', 'peacock', 'elephant', 'koel', 'goat', 'horse', 'swan', 'parrot', 'deer', 'monkey', 'bee'];
 const SOUNDS_DIR = path.join(__dirname, 'sounds');
 
 function scanSounds() {

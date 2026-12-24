@@ -9114,7 +9114,8 @@ class KiskiAwaazGame extends RoundQuizGame {
       { id: 'goat', icon: '🐐', sound: 'goat', name: { hi: 'बकरी', en: 'the goat' } },
       { id: 'horse', icon: '🐴', sound: 'horse', name: { hi: 'घोड़ा', en: 'the horse' } },
       { id: 'parrot', icon: '🦜', sound: 'parrot', name: { hi: 'तोता', en: 'the parrot' } },
-      { id: 'monkey', icon: '🐒', sound: 'monkey', name: { hi: 'बन्दर', en: 'the monkey' } },
+      { id: 'koel', icon: '🐦', sound: 'koel', name: { hi: 'कोयल', en: 'the koel' } },
+      { id: 'swan', icon: '🦢', sound: 'swan', name: { hi: 'हंस', en: 'the swan' } },
       { id: 'bee', icon: '🐝', sound: 'bee', name: { hi: 'मधुमक्खी', en: 'the bee' } }
     ];
   }

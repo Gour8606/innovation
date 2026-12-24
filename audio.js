@@ -1020,7 +1020,7 @@ class ToddlerAudio {
     } else if (n === 'monkey' || n === 'vanar' || n === 'bandar') {
       this.playMonkeySound();
     } else if (n === 'bee' || n === 'bhramari') {
-      if (typeof this.playBhramariHum === 'function') {
+      if (!this.playSample('bee') && typeof this.playBhramariHum === 'function') {
         this.playBhramariHum(1.8);
       }
     } else if (n === 'birds' || n === 'pakshi') {
