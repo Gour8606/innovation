@@ -737,6 +737,35 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   assert(!/scrollIntoView/.test(gamesCode), 'Games never scroll the whole page to reveal a control');
   assert(/this\.diwaliLit\[lightIdx\] = true/.test(gamesCode), 'Diwali: the lamp that is tapped is the one that lights');
 
+  // Bug-fix regressions: speech hand-over, child lock, opening lines, offline sounds
+  const speechSrc = audioCode.slice(audioCode.indexOf('  _cutSpeech() {'), audioCode.indexOf('  // Speak Alphabet Letter'));
+  const speechHost = new Function('window', 'SpeechSynthesisUtterance', `return new (class SpeechHost {\n${speechSrc}\n})();`)(
+    { speechSynthesis: { cancel() {}, resume() {}, speak() {}, getVoices() { return []; } } }, function() {});
+  Object.assign(speechHost, { speechEnabled: true, currentLanguage: 'en', cachedVoices: [], isVoiceClipPlaying() { return false; } });
+  const heard = [];
+  speechHost.speak('first', () => heard.push('done'), () => heard.push('cut'));
+  assert(speechHost.isSpeaking() && heard.length === 0, 'Speech: a line that has just started counts as speaking');
+  speechHost.speak('second');
+  assert(heard.join() === 'cut', 'Speech: a line cut off by the next one reports the interruption, not a normal finish');
+  speechHost._cutSpeech();
+  assert(!speechHost.isSpeaking() && heard.join() === 'cut', 'Speech: an interruption is reported once and silence ends the speaking state');
+  assert(appCode.includes('window.toddlerAudio.speak(text, finished, finished)'), 'Help button stops showing "speaking" when its guidance is interrupted');
+
+  [['playBansuri', 'lfo', 'lfoGain'], ['playForestBirdsChirp', 'trill', 'trillGain'], ['playBhramariHum', 'vibrato', 'vibratoGain']].forEach(([method, osc, depth]) => {
+    const at = audioCode.indexOf('  ' + method + '(');
+    const body = audioCode.slice(at, audioCode.indexOf('\n  }\n', at));
+    assert(body.includes(`${osc}.connect(${depth});`) && body.includes(`${depth}.connect(osc`) && !body.includes(`${osc}.connect(osc`), `${method}: vibrato passes through its depth control`);
+  });
+
+  const holdBody = appCode.slice(appCode.indexOf('let holdTimeout = null;'), appCode.indexOf('// 8. Parent Gate Protected Buttons'));
+  assert(/if \(holdTimeout\) return;/.test(holdBody) && holdBody.includes('e.pointerId !== holdPointerId'), 'Child lock: a second finger cannot leave an unlock timer running');
+  assert(!/this\.games\[(?:hash|firstGameKey)\]/.test(appCode) && appCode.includes('hasOwnProperty.call(this.games, key)'), 'An address like #constructor is not mistaken for a game');
+  assert(/clearTimeout\(this\.guidanceStartTimer\);\s+this\.guidanceStartTimer = setTimeout/.test(appCode), 'Switching games quickly introduces only the last one');
+  assert(appCode.includes('if (this.micRequestPending) return;'), 'Voice recorder never opens two microphone streams');
+  const swCode = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
+  assert(swCode.includes('.then(() => precacheSounds(cache))') && swCode.includes("'./sounds/manifest.json'"), 'Offline install keeps the recorded sounds too');
+  assert(G.GamePlayKit.withArticle('apple') === 'an apple' && G.GamePlayKit.withArticle('mango') === 'a mango', 'English lines say "an apple" and "a mango"');
+
   // v5.17: three more games on the shared round-quiz base
   const bhojan = new G.BhojanSevaGame({});
   const tulna = new G.TulnaGame({});

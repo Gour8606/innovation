@@ -458,6 +458,11 @@ const GamePlayKit = {
     return str.charAt(0).toUpperCase() + str.slice(1);
   },
 
+  // "apple" -> "an apple", "mango" -> "a mango"
+  withArticle: function(word) {
+    return (/^[aeiou]/i.test(word) ? 'an ' : 'a ') + word;
+  },
+
   // "१. प्रातः नमस्ते" / "1. Morning Namaste" -> the name without its order number
   stripNumber: function(text) {
     return String(text).replace(/^[0-9०-९]+\.\s*/, '');
@@ -8104,7 +8109,7 @@ class AlagKaunGame {
         { icon: '🥭', name: { hi: 'आम', en: 'mango' } },
         { icon: '🍌', name: { hi: 'केला', en: 'banana' } },
         { icon: '🍎', name: { hi: 'सेब', en: 'apple' } },
-        { icon: '🍇', name: { hi: 'अंगूर', en: 'grapes' } },
+        { icon: '🍇', name: { hi: 'अंगूर', en: 'bunch of grapes' } },
         { icon: '🍊', name: { hi: 'संतरा', en: 'orange' } }
       ] },
       { id: 'animal', name: { hi: 'पशु', en: 'animals' }, items: [
@@ -8265,7 +8270,7 @@ class AlagKaunGame {
         window.toddlerAudio.triggerHaptic('light');
         window.toddlerAudio.speak({
           hi: 'यह तो ' + tile.item.name.hi + ' है। फिर से देखो, अलग कौन है?',
-          en: 'That is a ' + tile.item.name.en + '. Look again, which one is different?'
+          en: 'That is ' + GamePlayKit.withArticle(tile.item.name.en) + '. Look again, which one is different?'
         });
       }
     }
@@ -8555,7 +8560,18 @@ class TaalSangatGame {
     this.hints.reset();
     this.render();
     // The first beat waits for the spoken "how to play" to finish
-    this.timers.later(() => this.playDemo(), 6500);
+    this.timers.later(() => this.demoWhenQuiet(20), 6500);
+  }
+
+  // Slow voices and the welcome line can outlast the first wait: hold the beat until
+  // the words are over (but never for more than about ten seconds longer)
+  demoWhenQuiet(triesLeft) {
+    const audio = window.toddlerAudio;
+    if (triesLeft > 0 && audio && typeof audio.isSpeaking === 'function' && audio.isSpeaking()) {
+      this.timers.later(() => this.demoWhenQuiet(triesLeft - 1), 500);
+      return;
+    }
+    this.playDemo();
   }
 
   stop() {
@@ -9126,7 +9142,7 @@ class AadhaJodGame extends RoundQuizGame {
       if (window.toddlerAudio) window.toddlerAudio.playJalTarang(880);
       this.answeredRight(btn, {
         hi: 'हाँ! दोनों आधे मिलकर ' + q.target.name.hi + ' बन गया!',
-        en: 'Yes! The two halves make a ' + q.target.name.en + '!'
+        en: 'Yes! The two halves make ' + GamePlayKit.withArticle(q.target.name.en) + '!'
       });
     } else {
       this.answeredWrong(btn, {
@@ -9950,20 +9966,14 @@ class AglaAnkGame extends RoundQuizGame {
   // Three numbers in a row and the fourth to find. Early questions stay small
   // (the answer is 4 to 6); later ones reach up to 10.
   buildRound() {
-    const round = [];
-    const used = {};
-    for (let i = 0; i < this.roundLength; i++) {
-      const lowest = i < 3 ? 4 : 6;
-      const highest = i < 3 ? 6 : 10;
-      let answer = lowest + Math.floor(Math.random() * (highest - lowest + 1));
-      let tries = 0;
-      while (used[answer] && tries < 20) { answer = lowest + Math.floor(Math.random() * (highest - lowest + 1)); tries++; }
-      used[answer] = true;
+    // Drawn without replacement, so no answer can come up twice in a round
+    const early = GamePlayKit.sample([4, 5, 6], 3);
+    const later = GamePlayKit.sample([7, 8, 9, 10], this.roundLength - early.length);
+    return early.concat(later).map((answer) => {
       const near = [answer - 1, answer + 1, answer - 2, answer + 2].filter((n) => n >= 1 && n <= 10 && n !== answer);
       const wrong = [near[0], GamePlayKit.sample(near.slice(1), 1)[0]];
-      round.push({ shown: [answer - 3, answer - 2, answer - 1], answer: answer, choices: GamePlayKit.shuffle([answer].concat(wrong)) });
-    }
-    return round;
+      return { shown: [answer - 3, answer - 2, answer - 1], answer: answer, choices: GamePlayKit.shuffle([answer].concat(wrong)) };
+    });
   }
 
   rightPick() {

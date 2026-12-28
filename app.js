@@ -469,6 +469,9 @@ class ToddlerApp {
         const gameKey = tab.dataset.game;
         if (gameKey && gameKey !== this.currentGameKey) {
           this.switchGame(gameKey);
+        } else if (gameKey && this.sidebar && this.sidebar.classList.contains('open')) {
+          // Picking the game already on screen simply goes back to it
+          this.closeSidebar();
         }
       });
     });
@@ -545,18 +548,24 @@ class ToddlerApp {
       this.toggleChildLock(true);
     });
 
-    // Unlock floating handle (Hold 2 seconds or double tap)
+    // Unlock floating handle: one finger, held for a full 2 seconds. Only one hold can be
+    // pending: a second finger must not leave the first one's timer running unattended.
     let holdTimeout = null;
+    let holdPointerId = null;
     this.floatingUnlockHandle.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      if (holdTimeout) return;
+      holdPointerId = e.pointerId;
       this.floatingUnlockHandle.classList.add('holding');
       holdTimeout = setTimeout(() => {
+        holdTimeout = null;
         this.toggleChildLock(false);
         this.floatingUnlockHandle.classList.remove('holding');
       }, 2000);
     });
 
-    const cancelHold = () => {
+    const cancelHold = (e) => {
+      if (holdTimeout && e.pointerId !== holdPointerId) return;
       if (holdTimeout) {
         clearTimeout(holdTimeout);
         holdTimeout = null;
@@ -785,6 +794,11 @@ class ToddlerApp {
   triggerScreenTimeFinished() {
     this.timerStatusPill.classList.add('hidden');
 
+    // The day's music ends here: a chant or birdsong must not play on over the lullaby
+    window.toddlerAudio.stopAarti();
+    window.toddlerAudio.stopNatureAmbience();
+    if (this.ambienceBtn) this.ambienceBtn.classList.remove('active');
+
     // Enter Shanti Mode
     if (!this.isShantiMode) {
       this.toggleShantiMode(true);
@@ -810,6 +824,9 @@ class ToddlerApp {
   requestParentAccess(onSuccessCallback) {
     this.gatePendingAction = onSuccessCallback;
     this.renderParentGateQuestion();
+    // Closed and reopened during the pause after a wrong answer: the keypad is still
+    // resting, so say so. A fresh question follows when the pause ends.
+    if (Date.now() < this.gateLockedUntil) this.showGateWaitText();
     this.parentGateModal.classList.remove('hidden');
   }
 
@@ -860,15 +877,17 @@ class ToddlerApp {
     });
   }
 
+  showGateWaitText() {
+    if (!this.gateQuestionText) return;
+    this.gateQuestionText.textContent = this.getLang() === 'hi' ? 'गलत उत्तर। कृपया कुछ क्षण रुकें…' : 'Not quite. Please wait a moment…';
+  }
+
   lockParentGateAfterWrongAnswer(btn) {
-    const lang = this.getLang();
     const cooldownMs = 4000;
     this.gateLockedUntil = Date.now() + cooldownMs;
     btn.classList.add('wrong');
     this.gateKeypad.classList.add('gate-cooldown');
-    if (this.gateQuestionText) {
-      this.gateQuestionText.textContent = lang === 'hi' ? 'गलत उत्तर। कृपया कुछ क्षण रुकें…' : 'Not quite. Please wait a moment…';
-    }
+    this.showGateWaitText();
     window.toddlerAudio.playDamru();
 
     if (this.gateCooldownTimer) clearTimeout(this.gateCooldownTimer);
@@ -978,9 +997,14 @@ class ToddlerApp {
     if (this.activeGameName) this.activeGameName.textContent = entry.name[lang] || entry.name.en;
   }
 
+  // Own keys only: "#constructor" would otherwise find Object's own constructor
+  hasGame(key) {
+    return !!key && Object.prototype.hasOwnProperty.call(this.games, key);
+  }
+
   getGameFromHash() {
     const hash = (window.location.hash || '').replace('#', '').trim().toLowerCase();
-    if (hash && this.games[hash]) {
+    if (this.hasGame(hash)) {
       return hash;
     }
     return 'bubbles';
@@ -995,22 +1019,19 @@ class ToddlerApp {
     });
   }
 
-  startGame(firstGameKey) {
+  // `intro` (optional) is the line spoken before the first game's guidance
+  startGame(firstGameKey, intro) {
     window.toddlerAudio.ensureContext();
     window.toddlerAudio.playCelebration();
     this.startOverlay.classList.add('hidden');
 
-    if (!firstGameKey) {
-      setTimeout(() => {
-        window.toddlerAudio.speak({
-          hi: "जय श्री कृष्णा! बाल गोपाला के गुरुकुल में आपका स्वागत है! कोई भी बटन दबाएं!",
-          en: "Jai Shri Krishna! Welcome to Bala Gopala's Gurukul! Press any key or tap to play!"
-        });
-      }, 500);
-    }
+    const welcome = intro || {
+      hi: "जय श्री कृष्णा! बाल गोपाला के गुरुकुल में आपका स्वागत है! कोई भी बटन दबाएं!",
+      en: "Jai Shri Krishna! Welcome to Bala Gopala's Gurukul! Press any key or tap to play!"
+    };
 
-    const targetGame = (firstGameKey && this.games[firstGameKey]) ? firstGameKey : this.getGameFromHash();
-    this.switchGame(targetGame);
+    const targetGame = this.hasGame(firstGameKey) ? firstGameKey : this.getGameFromHash();
+    this.switchGame(targetGame, welcome);
 
     // A limit chosen in an earlier session keeps applying until a parent changes it
     if (this.timerMinutes > 0 && !this.timerInterval) {
@@ -1181,8 +1202,10 @@ class ToddlerApp {
     window.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
-  switchGame(key) {
-    if (!this.games[key]) return;
+  // `intro` (optional) is spoken in the same breath as the game's guidance: as two
+  // separate lines, the second would cut the first one off
+  switchGame(key, intro) {
+    if (!this.hasGame(key)) return;
 
     if (this.currentGame && typeof this.currentGame.stop === 'function') {
       this.currentGame.stop();
@@ -1246,8 +1269,10 @@ class ToddlerApp {
     // Reset inactivity guidance timer
     this.resetInactivityGuidanceTimer();
 
-    setTimeout(() => {
-      this.speakCurrentGameGuidance(false);
+    // Only the game the child settles on introduces itself
+    clearTimeout(this.guidanceStartTimer);
+    this.guidanceStartTimer = setTimeout(() => {
+      this.speakCurrentGameGuidance(false, intro);
     }, 350);
   }
 
@@ -1318,21 +1343,19 @@ class ToddlerApp {
     this.journeyStepIndex = 0;
     this.closeSidebar();
     const firstGame = this.journeySteps[0]; // 'aarti'
-    if (this.startOverlay && !this.startOverlay.classList.contains('hidden')) {
-      // Opening straight into the journey: the first step is the game to load
-      this.startGame(firstGame);
-    } else {
-      this.switchGame(firstGame);
-    }
-    this.updateJourneyUI();
-
-    const lang = (window.toddlerAudio && window.toddlerAudio.currentLanguage) ? window.toddlerAudio.currentLanguage : 'hi';
-    const msg = {
+    const intro = {
       hi: "दैनिक लीला यात्रा प्रारम्भ! पहला चरण: संध्या आरती!",
       en: "Daily Journey started! Step 1: Sandhya Aarti devotion!"
     };
+    if (this.startOverlay && !this.startOverlay.classList.contains('hidden')) {
+      // Opening straight into the journey: the first step is the game to load
+      this.startGame(firstGame, intro);
+    } else {
+      this.switchGame(firstGame, intro);
+    }
+    this.updateJourneyUI();
+
     if (window.toddlerAudio) {
-      window.toddlerAudio.speak(msg);
       window.toddlerAudio.playJhulaChime(1046.5);
     }
   }
@@ -1595,7 +1618,7 @@ class ToddlerApp {
   // On-Demand & Interactive Voice Help Speaker.
   // A grown-up's own recording for this game and language is used when there is
   // one; otherwise the device's synthesized voice reads the guidance.
-  speakCurrentGameGuidance(isManualTap) {
+  speakCurrentGameGuidance(isManualTap, intro) {
     if (!this.gameGuidance) {
       this.initGameGuidance();
     }
@@ -1614,6 +1637,12 @@ class ToddlerApp {
       return { hi: base.hi + ' ' + (prompt.hi || prompt.en), en: base.en + ' ' + (prompt.en || prompt.hi) };
     };
     const phrase = joinPrompt(guidance);
+    const withIntro = (base) => (intro ? { hi: intro.hi + ' ' + base.hi, en: intro.en + ' ' + base.en } : base);
+
+    // Asked for now: the automatic introduction still waiting its turn is not needed
+    clearTimeout(this.guidanceStartTimer);
+    // A newer request owns the help button from here on
+    const token = this.guidanceToken = (this.guidanceToken || 0) + 1;
 
     if (this.voiceHelpBtn) {
       this.voiceHelpBtn.classList.add('is-speaking');
@@ -1631,6 +1660,7 @@ class ToddlerApp {
     }
 
     const finished = () => {
+      if (token !== this.guidanceToken) return;
       if (this.voiceHelpBtn) {
         this.voiceHelpBtn.classList.remove('is-speaking');
       }
@@ -1638,20 +1668,28 @@ class ToddlerApp {
         this.voiceHelpIcon.textContent = '🗣️';
       }
     };
-    const useSynthVoice = () => window.toddlerAudio.speak(phrase, finished);
+    // Cut off by the child's play or not, the button must stop showing "speaking"
+    const useSynthVoice = (text) => window.toddlerAudio.speak(text, finished, finished);
 
     const clipKey = VoiceoverStore.keyFor(gameKey, this.getLang());
     if (!this.hasVoiceClip(clipKey) || typeof window.toddlerAudio.playVoiceClip !== 'function') {
-      useSynthVoice();
+      useSynthVoice(withIntro(phrase));
+      return;
+    }
+    // The recording holds only the guidance, so the introduction is spoken first. If the
+    // child cuts it short they are already playing, and the recording is left out too.
+    if (intro) {
+      window.toddlerAudio.speak(intro, () => this.speakCurrentGameGuidance(false), finished);
       return;
     }
     this.loadVoiceClip(clipKey).then((buffer) => {
-      // The child may have moved to another game while the recording was being read
+      // The child may have moved to another game, or asked again, while the recording was being read
+      if (token !== this.guidanceToken) return;
       if (this.currentGameKey !== gameKey) { finished(); return; }
-      if (!buffer) { useSynthVoice(); return; }
+      if (!buffer) { useSynthVoice(phrase); return; }
       const seqBefore = window.toddlerAudio._speechSeq;
       window.toddlerAudio.playVoiceClip(buffer, (played) => {
-        if (!played) { useSynthVoice(); return; }
+        if (!played) { useSynthVoice(phrase); return; }
         finished();
         // The recording covers only the guidance: ask the question after it, unless
         // the game has already spoken something else or the child has moved on
@@ -1883,6 +1921,10 @@ class ToddlerApp {
       this.setVoiceStatus(this.voiceText('noMic'), true);
       return;
     }
+    // A second tap while the permission prompt is open would open a second microphone
+    // stream, and the first would then never be switched off
+    if (this.micRequestPending) return;
+    this.micRequestPending = true;
     // Nothing of ours should be audible in the recording
     if (window.toddlerAudio) {
       window.toddlerAudio.stopSpeech();
@@ -1890,6 +1932,7 @@ class ToddlerApp {
     }
     const ready = this.voiceStream ? Promise.resolve(this.voiceStream) : navigator.mediaDevices.getUserMedia({ audio: true });
     ready.then((stream) => {
+      this.micRequestPending = false;
       this.voiceStream = stream;
       // The dialog may have been closed while the permission prompt was open
       if (!this.voiceModal || this.voiceModal.classList.contains('hidden')) { this.closeVoiceSession(); return; }
@@ -1909,6 +1952,7 @@ class ToddlerApp {
       }, 250);
       session.limit = setTimeout(() => this.finishVoiceRecording(true), VOICE_MAX_SECONDS * 1000);
     }).catch((err) => {
+      this.micRequestPending = false;
       const denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError' || err.name === 'PermissionDeniedError');
       this.setVoiceStatus(this.voiceText(denied ? 'denied' : 'noMic'), true);
     });
@@ -2121,15 +2165,20 @@ class ToddlerApp {
             else if (snd === 'calf') window.toddlerAudio.playCalfMoo();
             else if (snd === 'flute') window.toddlerAudio.playDivineFlutePhrase();
             else if (snd === 'peacock') window.toddlerAudio.playPeacockCall();
-            setTimeout(() => window.toddlerAudio.speak(lbl), 550);
+            setTimeout(() => { if (this.isStoryOpen()) window.toddlerAudio.speak(lbl); }, 550);
           }
         });
       });
     }
 
     if (autoSpeak) {
-      setTimeout(() => this.speakCurrentStoryScene(), 250);
+      setTimeout(() => { if (this.isStoryOpen()) this.speakCurrentStoryScene(); }, 250);
     }
+  }
+
+  // Lines queued by the story must not be spoken once it has been closed
+  isStoryOpen() {
+    return !!this.storyModal && !this.storyModal.classList.contains('hidden');
   }
 
   speakCurrentStoryScene() {

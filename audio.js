@@ -101,7 +101,8 @@ class ToddlerAudio {
     if (!this.ctx) {
       this.initAudioContext();
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
+    // iOS Safari reports 'interrupted' (not 'suspended') after a phone call or app switch
+    if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
       this.ctx.resume().catch(e => console.warn("Context resume failed:", e));
     }
   }
@@ -1449,8 +1450,9 @@ class ToddlerAudio {
     lfoGain.gain.setValueAtTime(0.001, t);
     lfoGain.gain.setValueAtTime(0.001, t + 0.12);
     lfoGain.gain.linearRampToValueAtTime(freq * 0.016, t + 0.38);
-    lfo.connect(osc1.frequency);
-    lfo.connect(osc2.frequency);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc1.frequency);
+    lfoGain.connect(osc2.frequency);
 
     // Flute Breath Chiff (Air passing over embouchure hole during initial attack)
     const chiffDur = 0.14;
@@ -1993,7 +1995,8 @@ class ToddlerAudio {
       const trillGain = this.ctx.createGain();
       trill.frequency.setValueAtTime(c.mod, startTime);
       trillGain.gain.setValueAtTime(140, startTime);
-      trill.connect(osc.frequency);
+      trill.connect(trillGain);
+      trillGain.connect(osc.frequency);
 
       gain.gain.setValueAtTime(0.001, startTime);
       gain.gain.linearRampToValueAtTime(0.24, startTime + 0.03);
@@ -2083,7 +2086,7 @@ class ToddlerAudio {
   playBhramariHum(dur) {
     if (this.isMuted || !this.ctx) return;
     this.ensureContext();
-    this.triggerHaptic('soft');
+    this.triggerHaptic('light');
 
     const duration = dur || 2.8;
     const t = this.ctx.currentTime;
@@ -2102,7 +2105,8 @@ class ToddlerAudio {
 
     vibrato.frequency.setValueAtTime(5.2, t);
     vibratoGain.gain.setValueAtTime(4.5, t);
-    vibrato.connect(osc1.frequency);
+    vibrato.connect(vibratoGain);
+    vibratoGain.connect(osc1.frequency);
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'lowpass';
@@ -2262,7 +2266,7 @@ class ToddlerAudio {
     this.stopVoiceClip();
 
     // Recorded and synthesized voices never talk over each other
-    this._speechSeq = (this._speechSeq || 0) + 1;
+    this._cutSpeech();
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 
     this._voiceClipSeq = (this._voiceClipSeq || 0) + 1;
@@ -2328,8 +2332,25 @@ class ToddlerAudio {
     this._voiceClipProtected = false;
   }
 
+  // Every new line, and every request for silence, cuts off the line before it.
+  // That line's onComplete is dropped (callers chain sounds from it), but whoever
+  // asked to be told about an interruption hears of it here.
+  _cutSpeech() {
+    this._speechSeq = (this._speechSeq || 0) + 1;
+    var onInterrupt = this._speechOnInterrupt;
+    this._speechOnInterrupt = null;
+    this._speechActive = false;
+    if (typeof onInterrupt === 'function') onInterrupt();
+  }
+
+  // True while a synthesized line or a recorded guide is being spoken
+  isSpeaking() {
+    return !!this._speechActive || this.isVoiceClipPlaying();
+  }
+
   // 18. Bilingual Speech Synthesizer (Natural, Clear, Crystal-Sharp Voice-Over)
-  speak(textObject, onComplete) {
+  // onInterrupt (optional) runs instead of onComplete when another line cuts this one off
+  speak(textObject, onComplete, onInterrupt) {
     if (this._voiceClip) {
       if (this._voiceClipProtected) {
         // A grown-up's recorded guidance is playing and the child has not touched anything yet
@@ -2338,7 +2359,7 @@ class ToddlerAudio {
       }
       this.stopVoiceClip();
     }
-    this._speechSeq = (this._speechSeq || 0) + 1;
+    this._cutSpeech();
     var seq = this._speechSeq;
 
     if (this.isMuted || !this.speechEnabled || !('speechSynthesis' in window)) {
@@ -2357,11 +2378,20 @@ class ToddlerAudio {
     var hasDevanagari = /[\u0900-\u097F]/.test(textToSpeak);
     var speechLang = hasDevanagari ? 'hi' : (this.currentLanguage === 'hi' && /[a-zA-Z]/.test(textToSpeak) ? 'en' : this.currentLanguage);
 
+    var self = this;
+    this._speechActive = true;
+    this._speechOnInterrupt = onInterrupt || null;
+    var complete = function() {
+      if (seq !== self._speechSeq) return;
+      self._speechActive = false;
+      self._speechOnInterrupt = null;
+      if (typeof onComplete === 'function') onComplete();
+    };
+
     try {
       window.speechSynthesis.cancel();
       window.speechSynthesis.resume();
 
-      var self = this;
       setTimeout(function() {
         if (seq !== self._speechSeq) return;
         try {
@@ -2379,9 +2409,7 @@ class ToddlerAudio {
           var triggerDone = function() {
             if (!done) {
               done = true;
-              if (seq === self._speechSeq && typeof onComplete === 'function') {
-                onComplete();
-              }
+              complete();
             }
           };
 
@@ -2397,12 +2425,12 @@ class ToddlerAudio {
           var fallbackMs = Math.max(3500, (textToSpeak ? textToSpeak.length : 10) * 155);
           setTimeout(triggerDone, fallbackMs);
         } catch (err) {
-          if (seq === self._speechSeq && typeof onComplete === 'function') onComplete();
+          complete();
         }
       }, 35);
     } catch (e) {
       console.warn("Speech synthesis error:", e);
-      if (seq === this._speechSeq && typeof onComplete === 'function') onComplete();
+      complete();
     }
   }
 
@@ -2746,7 +2774,7 @@ class ToddlerAudio {
   // Silence any speech in progress (and drop its pending completion callback)
   stopSpeech() {
     this.stopVoiceClip();
-    this._speechSeq = (this._speechSeq || 0) + 1;
+    this._cutSpeech();
     try {
       if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
     } catch (e) {}
@@ -2764,7 +2792,7 @@ class ToddlerAudio {
       clearTimeout(this._aartiTimer);
       this._aartiTimer = null;
     }
-    this._speechSeq = (this._speechSeq || 0) + 1;
+    this._cutSpeech();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }

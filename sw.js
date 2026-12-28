@@ -8,7 +8,7 @@
  * Bump CACHE_VERSION together with the ?v= query strings in index.html.
  */
 
-const CACHE_VERSION = '5.21';
+const CACHE_VERSION = '5.22';
 const CACHE_NAME = 'bala-gopala-v' + CACHE_VERSION;
 const ASSETS_TO_CACHE = [
   './',
@@ -30,11 +30,35 @@ const ASSETS_TO_CACHE = [
   './icons/apple-touch-icon.png'
 ];
 
+// The real animal recordings (sounds/). The first visit fetches them before this worker
+// controls the page, so they are precached here too. They are extras with a synthesized
+// stand-in, so a missing or slow file must never stop the app itself from installing.
+function precacheSounds(cache) {
+  const fetchFresh = (url) => fetch(new Request(url, { cache: 'reload' }));
+  const keep = (url) => fetchFresh(url).then((response) => {
+    if (isCacheable(response)) return cache.put(url, response);
+  }).catch(() => { /* that one sound stays synthesized offline */ });
+
+  const enoughWaiting = new Promise((resolve) => setTimeout(resolve, 20000));
+  const all = Promise.all([
+    keep('./voice/manifest.json'),
+    fetchFresh('./sounds/manifest.json').then((response) => {
+      if (!isCacheable(response)) return;
+      return response.clone().json().then((manifest) => {
+        const sounds = (manifest && manifest.sounds) || {};
+        return Promise.all(Object.keys(sounds).map((name) => keep('./sounds/' + sounds[name])));
+      }).then(() => cache.put('./sounds/manifest.json', response));
+    })
+  ]).catch(() => { /* no sound pack: every sound stays synthesized */ });
+  return Promise.race([all, enoughWaiting]);
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       // 'reload' bypasses the HTTP cache so a new release never precaches stale files
-      return cache.addAll(ASSETS_TO_CACHE.map((url) => new Request(url, { cache: 'reload' })));
+      return cache.addAll(ASSETS_TO_CACHE.map((url) => new Request(url, { cache: 'reload' })))
+        .then(() => precacheSounds(cache));
     }).then(() => self.skipWaiting())
   );
 });
