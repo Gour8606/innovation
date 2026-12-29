@@ -684,6 +684,14 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   const indexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const parentModalHtml = indexHtml.slice(indexHtml.indexOf('id="parent-modal"'), indexHtml.indexOf('id="rewards-modal"'));
   assert(parentModalHtml.includes('id="open-voice-modal-btn"') && indexHtml.split('id="open-voice-modal-btn"').length === 2, 'Voice recorder is reachable only from the gated Parent Guide');
+  // Release 5.23: the grown-up check opens over the bedtime screen, so it must come last
+  const dialogIds = (indexHtml.match(/<div id="[a-z-]+" class="overlay-modal/g) || []).map((m) => m.split('"')[1]);
+  assert(dialogIds.length > 5 && dialogIds[dialogIds.length - 1] === 'parent-gate-modal', 'The grown-up check is the last dialog, so it opens on top of every other one');
+  const finishedSrc = appCode.slice(appCode.indexOf('  triggerScreenTimeFinished() {'), appCode.indexOf('  // PARENT GATE CHILD LOCK VERIFICATION'));
+  assert(finishedSrc.includes('this.currentGame.stop()') && finishedSrc.includes('this.closeModal(this.storyModal)'), 'The game and an open story stop when screen time ends');
+  const nudgeSrc = appCode.slice(appCode.indexOf('  showGuidanceNudge() {'), appCode.indexOf('  initGameGuidance() {'));
+  assert(nudgeSrc.includes('if (this.isAnyModalOpen()) return;'), 'The guiding nudge never chimes while a dialog is open');
+  assert(appCode.includes('this.hushForRecording(true);') && appCode.includes('this.hushForRecording(false);'), 'The app falls silent while a grown-up records, and sounds again after');
   assert(require('./server.js').SECURITY_HEADERS['Permissions-Policy'].includes('microphone=(self)'), 'Server allows the microphone for this origin only');
   const appExports = (() => { try { return require('./app.js'); } catch (e) { return null; } })();
   if (appExports && appExports.GAME_CATALOG) {

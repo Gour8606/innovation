@@ -627,6 +627,8 @@ class ToddlerApp {
       this.requestParentAccess(() => {
         this.screenTimeDoneModal.classList.add('hidden');
         if (this.isShantiMode) this.toggleShantiMode(false);
+        // The game was put to rest with the screen: begin it afresh
+        this.switchGame(this.currentGameKey);
         // "Play More" grants another session of the same length rather than unlimited play
         if (this.timerMinutes > 0) this.setScreenTimeLimit(this.timerMinutes, { silent: true });
       });
@@ -794,6 +796,16 @@ class ToddlerApp {
   triggerScreenTimeFinished() {
     this.timerStatusPill.classList.add('hidden');
 
+    // The game rests too: its own timers (breathing chimes, a drum beat, a spoken line)
+    // must not go on behind the bedtime screen. "Play More" starts it again.
+    clearTimeout(this.guidanceStartTimer);
+    if (this.currentGame && typeof this.currentGame.stop === 'function') this.currentGame.stop();
+    this.currentGame = null;
+    if (typeof CelebrationPetalShower !== 'undefined') CelebrationPetalShower.cancelAll();
+    // An open story or sticker album would cover the bedtime screen and let play go on
+    this.closeModal(this.storyModal);
+    this.closeModal(this.rewardsModal);
+
     // The day's music ends here: a chant or birdsong must not play on over the lullaby
     window.toddlerAudio.stopAarti();
     window.toddlerAudio.stopNatureAmbience();
@@ -814,7 +826,7 @@ class ToddlerApp {
     // Show gentle bedtime screen
     setTimeout(() => {
       this.screenTimeDoneModal.classList.remove('hidden');
-    }, 1200);
+    }, 400);
   }
 
   // PARENT GATE CHILD LOCK VERIFICATION
@@ -1435,6 +1447,8 @@ class ToddlerApp {
 
   showGuidanceNudge() {
     if (this.isChildLocked || (this.startOverlay && !this.startOverlay.classList.contains('hidden'))) return;
+    // Not over a dialog: the chime would sound at bedtime and in a grown-up's recording
+    if (this.isAnyModalOpen()) return;
     if (this.guidanceNudge) {
       this.guidanceNudge.classList.remove('hidden');
       const lang = this.getLang();
@@ -1941,8 +1955,9 @@ class ToddlerApp {
       const session = { gameKey: gameKey, lang: this.voiceLang, recorder: recorder, chunks: [], startedAt: Date.now(), keep: true, ticker: null, limit: null };
       recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) session.chunks.push(ev.data); };
       recorder.onstop = () => this.saveVoiceRecording(session);
-      this.voiceRecording = session;
       recorder.start();
+      this.voiceRecording = session;
+      this.hushForRecording(true);
       this.setVoiceStatus(this.voiceText('recording'));
       this.renderVoiceModal();
       session.ticker = setInterval(() => {
@@ -1958,10 +1973,20 @@ class ToddlerApp {
     });
   }
 
+  // The birdsong, the Shanti drone and the game behind the dialog keep running while a
+  // grown-up records, but silently, so the microphone hears only the voice
+  hushForRecording(hush) {
+    const audio = window.toddlerAudio;
+    if (!audio) return;
+    audio.setMasterVolume(hush ? 0 : 0.9);
+    audio.speechEnabled = !hush;
+  }
+
   finishVoiceRecording(keep) {
     const session = this.voiceRecording;
     if (!session) return;
     this.voiceRecording = null;
+    this.hushForRecording(false);
     session.keep = !!keep;
     clearInterval(session.ticker);
     clearTimeout(session.limit);
