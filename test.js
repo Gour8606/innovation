@@ -698,6 +698,11 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   const css526 = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8').split('RELEASE 5.26')[1] || '';
   assert(css526.includes('@media (max-width: 600px), (max-height: 520px) and (min-width: 560px)') && /\.soundboard-grid \{ height: 100%; grid-template-columns: repeat\(4/.test(css526), 'Gau-Seva shares one phone screen between all its parts');
   assert(/\.jaltarang-item \{ flex: 1 1 0; min-width: 0;/.test(css526), 'All six Jal Tarang bowls fit the width of a phone');
+  // Release 5.27: answers on upright phones, tablets and the smallest screens
+  const css527 = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8').split('RELEASE 5.27')[1] || '';
+  assert(/\.akshara-mode-bar, \.akshara-nature-bar, \.akshara-keypad-tray \{ flex: none; \}/.test(css527), 'Akshara letters and nature sounds are never squeezed off an upright phone');
+  assert(/\.xylo-bar \{ flex: 1 1 0; min-width: 0; \}/.test(css527), 'All eight Bansuri keys fit the width of a phone');
+  assert((css527.match(/\.matki-choice-btn \{ zoom: [\d.]+; \}/g) || []).length === 2 && !/\.matki-btn-svg/.test(css527), 'Matki pots shrink by one shared scale');
   const matki525 = new G.MatkiTowerGame({});
   matki525.level = 2;
   matki525.initTowerState();

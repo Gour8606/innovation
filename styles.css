@@ -8564,3 +8564,119 @@ p {
 @media (max-width: 600px) and (min-height: 521px) and (max-height: 600px) {
   .yoga-header h2 { display: none; }
 }
+
+/* ==========================================================================
+   RELEASE 5.27 — UPRIGHT PHONES, TABLETS AND THE SMALLEST SCREENS
+   Answers that waited below the screen, or were cut off, are now on it.
+   ========================================================================== */
+@media (max-width: 600px) and (min-height: 521px) {
+  /* Akshara: the card takes the room that is left, so the letters below it are always there */
+  .akshara-header { display: none; }
+  .akshara-mode-bar, .akshara-nature-bar, .akshara-keypad-tray { flex: none; }
+  .akshara-mode-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+  .mode-pill-btn { min-width: 0; padding: 4px 6px; font-size: 0.78rem; }
+  .akshara-nature-bar { padding: 4px 12px; }
+  .nature-bar-label { display: none; }
+  .akshara-showcase { min-height: 0; padding: 8px 12px; }
+  .giant-letter-card { min-height: 0; max-height: 100%; padding: 8px 16px; border-width: 5px; }
+  .giant-letter-char { font-size: min(6.5rem, 13vh); }
+  .giant-letter-icon { font-size: min(3.2rem, 7vh); line-height: 1.2; margin-top: 0; }
+  .giant-letter-word { text-align: center; line-height: 1.2; font-size: min(1.4rem, 3.2vh); }
+  .giant-letter-prompt { margin-top: 2px; }
+  .is-number-card .giant-letter-char { font-size: min(5rem, 9vh); }
+  .is-number-card .giant-letter-icon { font-size: min(2.6rem, 5vh); }
+  .is-number-card .giant-letter-prompt { display: none; }
+  .is-number-card .num-counter-tray { gap: 4px; margin: 4px 0 0; }
+  .akshara-keypad-tray { padding: 8px 12px; }
+  /* its quiz: four cards share the height under the question */
+  .akshara-quiz-stage { min-height: 0; gap: 10px; padding: 10px 14px 14px; }
+  .akshara-quiz-prompt-card { flex: none; padding: 8px 18px; }
+  .quiz-prompt-text { font-size: 1.2rem; line-height: 1.25; }
+  .akshara-quiz-grid { flex: 1 1 0; min-height: 0; max-height: 380px; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .akshara-quiz-card { min-width: 0; min-height: 0; padding: 4px; gap: 2px; justify-content: center; }
+  .quiz-card-char { font-size: min(2.6rem, 6vh); }
+  .quiz-card-icon { font-size: min(2.4rem, 5vh); line-height: 1.15; }
+  .quiz-card-word { font-size: 0.92rem; line-height: 1.15; }
+
+  /* Kanha Shringar: ornaments in two columns */
+  .shringar-tray { padding: 8px 12px; }
+  .shringar-tray .tray-items-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .shringar-item-btn { min-width: 0; min-height: 44px; padding: 4px 8px; font-size: 0.8rem; line-height: 1.15; justify-content: center; }
+
+  /* Bansuri: all eight keys share the width, and the board takes the height that is left */
+  .game-xylophone .instrument-stage { flex: 1 1 0; height: auto; max-height: 340px; align-items: stretch; }
+  .game-xylophone .xylophone-board, .game-xylophone .jaltarang-board { height: auto; }
+  .xylo-bar { flex: 1 1 0; min-width: 0; }
+  .xylo-bar-label { width: 100%; text-align: center; }
+  .note-letter { font-size: 1.15rem; }
+  .note-animal-badge { font-size: 1.5rem; }
+  .animal-swara-name { display: block; font-size: 0.56rem; white-space: normal; }
+
+  /* Dhyana: the bee flies beside the lotus instead of pushing it down */
+  .breathing-lotus-wrap { position: relative; }
+  .bhramari-bee-flight { position: absolute; top: 0; right: -44px; z-index: 2; margin: 0; }
+}
+@media (max-width: 600px) and (min-height: 521px) and (max-height: 720px) {
+  .game-shringar .shringar-header, .aarti-header h2 { display: none; }
+
+  /* Prakriti Seva: flowers in two rows of four */
+  .prakriti-sorting-zone { padding: 8px 10px; }
+  .sorting-header-bar { margin-bottom: 6px; }
+  .prakriti-sorting-zone .color-baskets-grid { margin-bottom: 8px; }
+  .prakriti-sorting-zone .basket-subtitle { display: none; }
+  .loose-flowers-meadow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 4px; }
+  .loose-flower-card { flex-direction: column; justify-content: center; gap: 0; min-width: 0; padding: 2px; border-radius: 14px; }
+  .loose-flower-card .flower-label { font-size: 0.66rem; line-height: 1.1; text-align: center; }
+
+  /* Matki Tower: one scale for every pot, since telling the sizes apart is the game */
+  .matki-tower-stage { min-height: 200px; }
+  .matki-loose-tray { gap: 4px; }
+  .matki-choice-btn { zoom: 0.74; }
+
+  /* Sandhya Aarti: words and flowers take less height */
+  .aarti-chant-bar { margin-top: 0; gap: 6px; }
+  .aarti-lyric-pill { font-size: 0.86rem; line-height: 1.25; padding: 4px 14px; text-align: center; }
+  .aarti-flower-taps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .aarti-sprinkle-btn { min-width: 0; padding: 2px; font-size: 0.74rem; line-height: 1.15; border-radius: 18px; white-space: normal; }
+}
+/* The smallest phones: the whole picture a little smaller, nothing below the screen */
+@media (max-width: 600px) and (min-height: 521px) and (max-height: 620px) {
+  .game-dinacharya, .game-pattern, .game-kolam, .game-mandir, .game-ritu, .game-yoga, .game-utsava, .game-dhyana { zoom: 0.84; }
+  .game-prakriti { zoom: 0.8; }
+  .matki-choice-btn { zoom: 0.62; }
+  .game-aarti .altar-deity { zoom: 0.7; }
+  .game-aarti .aarti-plate-body { width: 110px; height: 110px; }
+}
+@media (max-height: 345px) and (min-width: 560px) {
+  .game-aadha, .game-bhojan, .game-ginti, .game-kolam, .game-rang, .game-sahayak, .game-awaaz, .game-pancha-bhuta { zoom: 0.86; }
+  .game-prakriti, .game-utsava, .game-vadya { zoom: 0.8; }
+  .target-slot, .shape-card { height: 88px; padding: 4px; }
+}
+@media (max-height: 520px) and (min-height: 346px) and (min-width: 560px) {
+  .game-pancha-bhuta, .game-utsava, .game-vadya { zoom: 0.95; }
+}
+/* Gau-Seva on a tablet: the four hiding places in one row */
+@media (min-width: 601px) and (min-height: 521px) {
+  .peekaboo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Gau-Seva on a laptop: the sounds stand beside the cow and calf */
+@media (min-width: 960px) and (min-height: 521px) and (max-height: 960px) {
+  .game-peekaboo.vedic-theme { display: grid; align-items: stretch; justify-content: center; height: 100%; min-height: 0; grid-template-columns: minmax(0, 620px) minmax(0, 620px); grid-template-rows: auto minmax(0, 1.3fr) auto minmax(0, 1fr); gap: 14px 18px; overflow: hidden; }
+  .game-peekaboo > * { margin: 0; min-width: 0; min-height: 0; max-width: none; width: 100%; }
+  .peekaboo-header { grid-column: 1 / -1; text-align: center; }
+  .peekaboo-header h2 { display: inline-block; margin: 0; }
+  .gau-barn-stage, .gau-actions-row, .peekaboo-grid { grid-column: 1; }
+  .gau-actions-row { flex-wrap: nowrap; }
+  .gau-tool-btn { flex: 1 1 0; min-width: 0; padding: 8px 10px; }
+  .gau-barn-stage .cow-avatar-card, .gau-barn-stage .calf-avatar-card { flex: 1 1 0; min-width: 0; height: auto; align-self: stretch; }
+  .gau-barn-stage .cow-avatar-card .toddler-svg, .gau-barn-stage .calf-avatar-card .toddler-svg { flex: 1 1 0; min-height: 0; width: 100%; height: auto; }
+  .animal-soundboard-panel { grid-column: 2; grid-row: 2 / -1; display: flex; flex-direction: column; }
+  .soundboard-grid { flex: 1 1 0; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
+  .sound-card-btn { min-height: 0; justify-content: center; }
+  .peekaboo-spot { height: auto; min-height: 0; }
+  .peekaboo-spot .toddler-svg { flex: 0 1 95px; min-height: 0; }
+  .peekaboo-spot .spot-label, .peekaboo-spot .animal-speech-bubble { text-align: center; }
+  .sound-card-btn .snd-icon { font-size: 2.8rem; line-height: 1.2; }
+  .sound-card-btn .snd-label { font-size: 1rem; }
+  .sound-card-btn .snd-tag { font-size: 0.86rem; }
+}
