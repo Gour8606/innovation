@@ -694,6 +694,10 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   // Release 5.25: a tune ends with its game, and no game needs scrolling on a sideways phone
   assert((audioCode.match(/this\._playFluteNotes\(notes\);/g) || []).length === 2 && (appCode.match(/toddlerAudio\.stopFlutePhrase\(\)/g) || []).length === 2, 'The flute phrase and the lullaby can be stopped, and are when the game changes or bedtime begins');
   assert(fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8').includes('RELEASE 5.25'), 'The remaining games have a sideways-phone layout');
+  // Release 5.26: Gau-Seva fits one phone screen, both ways up
+  const css526 = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8').split('RELEASE 5.26')[1] || '';
+  assert(css526.includes('@media (max-width: 600px), (max-height: 520px) and (min-width: 560px)') && /\.soundboard-grid \{ height: 100%; grid-template-columns: repeat\(4/.test(css526), 'Gau-Seva shares one phone screen between all its parts');
+  assert(/\.jaltarang-item \{ flex: 1 1 0; min-width: 0;/.test(css526), 'All six Jal Tarang bowls fit the width of a phone');
   const matki525 = new G.MatkiTowerGame({});
   matki525.level = 2;
   matki525.initTowerState();

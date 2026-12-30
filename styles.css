@@ -8473,3 +8473,94 @@ p {
 .stacked-pot-item .toddler-svg, .matki-btn-svg .toddler-svg { width: 100%; height: auto; }
 .tower-column { position: absolute; left: 0; bottom: 0; transform-origin: 50% 100%; }
 .tower-kanha-top .toddler-svg { width: 100%; height: 100%; }
+
+/* ==========================================================================
+   RELEASE 5.26 — GAU-SEVA ON ONE SCREEN, AND THE SMALLEST SIDEWAYS PHONES
+   ========================================================================== */
+/* Gau-Seva on a phone: cow and calf, care, all twelve sounds and the four hiding places
+   share the height there is, so nothing waits below the screen */
+@media (max-width: 600px), (max-height: 520px) and (min-width: 560px) {
+  .game-peekaboo.vedic-theme { display: grid; align-items: stretch; height: 100%; min-height: 0; gap: 8px; padding: 8px 10px; overflow: hidden; }
+  .peekaboo-header, .soundboard-title { display: none; }
+  .game-peekaboo > * { min-width: 0; min-height: 0; margin: 0; max-width: none; width: 100%; }
+  .gau-barn-stage { gap: 10px; align-items: stretch; }
+  .gau-barn-stage .cow-avatar-card, .gau-barn-stage .calf-avatar-card { flex: 1 1 0; min-width: 0; width: auto; height: auto; align-self: stretch; padding: 4px 6px; border-width: 3px; border-radius: 20px; }
+  .gau-barn-stage .toddler-svg { flex: 1 1 0; min-height: 0; width: 100%; height: auto; }
+  .gau-barn-stage .animal-tap-hint { flex: none; margin-top: 2px; padding: 1px 8px; font-size: 0.74rem; max-width: 100%; }
+  .gau-actions-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .gau-tool-btn { min-width: 0; min-height: 44px; padding: 3px 6px; font-size: 0.74rem; line-height: 1.15; }
+  .animal-soundboard-panel { padding: 6px; border-radius: 20px; }
+  .soundboard-grid { height: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .sound-card-btn { min-width: 0; min-height: 0; padding: 2px; border-width: 2px; border-radius: 14px; justify-content: center; line-height: 1.15; }
+  .sound-card-btn .snd-icon { font-size: 1.7rem; line-height: 1.15; }
+  .sound-card-btn .snd-label { font-size: 0.74rem; margin-top: 0; }
+  .sound-card-btn .snd-tag { font-size: 0.64rem; line-height: 1.1; text-align: center; }
+  .peekaboo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .peekaboo-spot { height: auto; min-width: 0; min-height: 0; border-width: 3px; border-radius: 16px; }
+  .peekaboo-spot .spot-inside { padding: 2px; }
+  .peekaboo-spot .toddler-svg { flex: 1 1 0; min-height: 0; width: 100%; height: auto; }
+  .peekaboo-spot .animal-speech-bubble { flex: none; margin: 0; padding: 0 4px; font-size: 0.64rem; line-height: 1.3; text-align: center; }
+  .peekaboo-spot .spot-icon { font-size: 1.7rem; line-height: 1.15; }
+  .peekaboo-spot .spot-label { margin-top: 0; padding: 0 2px; font-size: 0.68rem; line-height: 1.15; text-align: center; }
+}
+@media (max-width: 600px) {
+  .game-peekaboo.vedic-theme { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.15fr) auto minmax(0, 2.2fr) minmax(0, 0.85fr); }
+}
+@media (max-height: 520px) and (min-width: 560px) {
+  .game-peekaboo.vedic-theme { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1.25fr) auto minmax(0, 1fr); }
+  .gau-barn-stage, .gau-actions-row, .peekaboo-grid { grid-column: 1; }
+  .animal-soundboard-panel { grid-column: 2; grid-row: 1 / -1; }
+
+  /* Bala Yoga: the top bar names the game */
+  .yoga-header h2 { display: none; }
+  .yoga-pose-icon { font-size: 2.6rem; line-height: 1.15; margin-bottom: 0; }
+  .yoga-pose-stage .yoga-pose-cue { margin: 4px 0 8px; }
+
+  /* Dhyana: one row on every sideways phone, however narrow */
+  .dhyana-stage-center { flex-direction: row; }
+  .pranayama-mode-bar { margin: 0; }
+
+  /* Akshara: its four modes stay on one line */
+  .game-akshara .akshara-mode-bar { flex-wrap: nowrap; gap: 6px; }
+  .game-akshara .mode-pill-btn { min-width: 0; padding-inline: 10px; font-size: 0.74rem; }
+}
+@media (max-height: 345px) and (min-width: 560px) {
+  .yoga-pose-stage { padding-block: 4px; border-width: 3px; }
+  .yoga-pose-icon { font-size: 2rem; }
+  .yoga-pose-name { font-size: 1.1rem; }
+  .yoga-breath-row { margin-block: 4px; }
+
+  .dhyana-krishna-svg { width: 60px; height: 60px; }
+  .pranayama-mode-bar { flex-direction: column; }
+  .navarasa-card-btn { flex-direction: column; gap: 0; font-size: 0.72rem; border-radius: 18px; }
+  .navarasa-card-btn .emo-card-title { font-size: 0.72rem; line-height: 1.15; }
+  .navarasa-header-bar { display: none; }
+
+  .game-akshara .akshara-quiz-card { height: 98px; }
+  .game-akshara .quiz-card-char { font-size: 1.6rem; }
+  .game-akshara .quiz-card-icon { font-size: 1.3rem; }
+
+  /* Sandhya Aarti: a smaller Kanha, and the four flowers in one row */
+  .game-aarti .altar-deity { zoom: 0.76; }
+  .game-aarti .aarti-flower-taps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .game-aarti .aarti-sprinkle-btn { padding: 2px; font-size: 0.7rem; line-height: 1.15; border-radius: 16px; white-space: normal; }
+}
+/* Dhyana upright: the five feelings in two rows in either language */
+@media (max-width: 600px) and (min-height: 521px) {
+  .navarasa-cards-tray { gap: 6px; }
+  .navarasa-card-btn { flex: 1 1 30%; min-width: 0; padding: 6px 4px; gap: 4px; justify-content: center; }
+  .navarasa-card-btn .emo-card-title { font-size: 0.74rem; line-height: 1.15; }
+}
+/* Jal Tarang: six bowls share the width, so the last one is never cut off */
+@media (max-width: 700px) {
+  .jaltarang-board { gap: 6px; padding-inline: 8px; }
+  .jaltarang-item { flex: 1 1 0; min-width: 0; max-width: 90px; }
+  .jaltarang-item .toddler-svg { width: 100%; }
+}
+/* Short upright phones: a smaller Kanha in Aarti; the top bar already names Bala Yoga */
+@media (max-width: 600px) and (min-height: 521px) and (max-height: 660px) {
+  .game-aarti .altar-deity { zoom: 0.84; }
+}
+@media (max-width: 600px) and (min-height: 521px) and (max-height: 600px) {
+  .yoga-header h2 { display: none; }
+}
