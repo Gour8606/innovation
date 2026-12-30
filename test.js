@@ -691,6 +691,15 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   assert(finishedSrc.includes('this.currentGame.stop()') && finishedSrc.includes('this.closeModal(this.storyModal)'), 'The game and an open story stop when screen time ends');
   const nudgeSrc = appCode.slice(appCode.indexOf('  showGuidanceNudge() {'), appCode.indexOf('  initGameGuidance() {'));
   assert(nudgeSrc.includes('if (this.isAnyModalOpen()) return;'), 'The guiding nudge never chimes while a dialog is open');
+  // Release 5.24: reloading is not a way around the limit, and dialogs work from the keyboard
+  const timeLeft = require('./app.js').ToddlerApp.savedScreenTimeLeft;
+  const savedAt = 1000000000;
+  assert(timeLeft({ left: 120, at: savedAt }, savedAt + 5000) === 120 && timeLeft({ left: 0, at: savedAt }, savedAt + 59 * 60000) === 0, 'Reopening the app within an hour carries on the same screen-time session');
+  assert(timeLeft({ left: 0, at: savedAt }, savedAt + 60 * 60000) === null && timeLeft({ left: 9, at: savedAt }, savedAt - 1) === null && timeLeft(null, savedAt) === null && timeLeft({}, savedAt) === null, "An hour's rest, a changed clock or a damaged record starts a new session");
+  const assistSrc = appCode.slice(appCode.indexOf('  bindAssistiveClicks() {'), appCode.indexOf('  // BABY MASH ANY-KEY LISTENER'));
+  assert(assistSrc.includes("['pointerdown', 'pointerup']") && assistSrc.includes('e.detail !== 0'), 'A keyboard or screen-reader click is a complete tap, so it can never hold the child-lock handle');
+  assert((appCode.match(/!this\.isDialogKey\(e\)/g) || []).length === 2, 'Tab, Enter and Space reach an open dialog, in fullscreen too');
+  assert(!/timer-opt-btn active/.test(indexHtml), 'The timer dialog marks no limit until one is really set');
   assert(appCode.includes('this.hushForRecording(true);') && appCode.includes('this.hushForRecording(false);'), 'The app falls silent while a grown-up records, and sounds again after');
   assert(require('./server.js').SECURITY_HEADERS['Permissions-Policy'].includes('microphone=(self)'), 'Server allows the microphone for this origin only');
   const appExports = (() => { try { return require('./app.js'); } catch (e) { return null; } })();

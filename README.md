@@ -13,12 +13,13 @@ A culturally authentic, infant-safe, zero-dependency progressive web application
 - **Hearing Safety Limiter**: Built-in Web Audio `DynamicsCompressorNode` and soft limiter that caps maximum sound pressure levels, preventing loud speaker bursts during intense keyboard mashing.
 - **Palm & Multi-Finger Slap Rejection**: Toddlers slap screens with open palms; browser pinch-zoom, pull-down refresh, and context menus are completely suppressed.
 - **Baby-Mash Keyboard Support**: On laptops and desktops, any key press (letters, space, arrows) generates gentle ripples, floating stars, and triggers game actions.
+- **Keyboard and Switch Access for Grown-ups**: every dialog, including the parent gate, works with Tab, Enter and Space, and buttons respond to screen readers and switch controls.
 - **Fullscreen Keyboard Lock**: In fullscreen (⛶, or the browser's own F11) every key and mouse shortcut belongs to the game: F-keys, Ctrl/Alt/Windows combinations, Home, the Alt menu, Ctrl+wheel zoom, the mouse back/forward buttons and the browser's "back" all do nothing but play. Closing or reloading the tab asks first. A tap on Esc no longer leaves fullscreen; **press and hold Esc** (or tap ✖) to exit. On entering fullscreen a short note tells the grown-up whether the system keys are locked.
   - **Full lock (Windows key, Alt+Tab, Ctrl+W, Alt+F4)** needs Chrome or Edge on `https://` or `http://localhost`. On other browsers, or over plain `http://` on the home Wi-Fi address, the browser does not let a page take those keys, and the note says so.
   - **No web page can block** Ctrl+Alt+Del, Win+L, the power button, Sticky Keys (Shift pressed five times), laptop Fn/volume/brightness keys or touchpad gestures. For those, use the operating system's own kiosk mode (Windows: *Assigned access*).
 
 ### ⏱️ Parent Peace-of-Mind
-- **Gentle Screen-Time Timer**: Set 10, 15, 20, or 30-minute play sessions. The chosen limit is remembered and applies to every later session until a parent changes it. When time elapses, the game gently transitions to **Bedtime Shanti Mode** with a soothing Tanpura drone and Vedic lullaby.
+- **Gentle Screen-Time Timer**: Set 10, 15, 20, or 30-minute play sessions. The chosen limit is remembered and applies to every later session until a parent changes it. Reloading or reopening the app within an hour carries on the same session, so it is not a way around the limit; after an hour's rest a new one begins. When time elapses, the game gently transitions to **Bedtime Shanti Mode** with a soothing Tanpura drone and Vedic lullaby.
 - **Bedtime Shanti Mode (🌙)**: Lowers visual brightness to twilight, initiates a continuous 432 Hz Sa-Pa Tanpura drone, and speaks gentle bedtime blessings to help toddlers wind down for sleep.
 - **Bilingual Audio & Speech**: Instant switching between Hindi (हिन्दी) and Indian English (English) with vocal pronunciation for letters, swaras, and mantras.
 

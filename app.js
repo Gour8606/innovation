@@ -77,6 +77,8 @@ const DISMISSIBLE_MODAL_IDS = ['parent-gate-modal', 'timer-modal', 'voice-modal'
 // play" guidance, kept on this device only (IndexedDB), one per game and language.
 // ==========================================================================
 const VOICE_MAX_SECONDS = 30;
+// Closing or reloading the app within this time carries on the same screen-time session
+const SCREEN_TIME_REST_MS = 60 * 60000;
 // Optional pre-recorded voice pack shipped with the app (see voice/README.md).
 // voice/manifest.json maps "game:lang" to an audio file inside voice/.
 const VOICE_PACK_DIR = 'voice/';
@@ -234,6 +236,7 @@ class ToddlerApp {
     this.bindEvents();
     this.bindHashRouting();
     this.bindBabyMashKeyboard();
+    this.bindAssistiveClicks();
     this.bindKanhaGhungrooFootsteps();
     this.bindSafetyGestures();
     this.bindModalDismissal();
@@ -274,14 +277,13 @@ class ToddlerApp {
 
     // 3. Screen Time Limit preference
     const savedLimit = window.ToddlerPersistence.get('screen_time_limit', 0);
-    if (savedLimit > 0) {
-      this.timerMinutes = savedLimit;
-      const optBtns = this.timerModal ? this.timerModal.querySelectorAll('.timer-opt-btn') : [];
-      optBtns.forEach(btn => {
-        const mins = parseInt(btn.dataset.minutes, 10);
-        btn.classList.toggle('active', mins === savedLimit);
-      });
-    }
+    if (savedLimit > 0) this.timerMinutes = savedLimit;
+    // Also with no limit: the dialog must show "Unlimited", not a limit nobody chose
+    const optBtns = this.timerModal ? this.timerModal.querySelectorAll('.timer-opt-btn') : [];
+    optBtns.forEach(btn => {
+      const mins = parseInt(btn.dataset.minutes, 10);
+      btn.classList.toggle('active', mins === this.timerMinutes);
+    });
 
     // 4. Rewards Badges
     if (window.ToddlerRewards) {
@@ -738,9 +740,26 @@ class ToddlerApp {
     schedule();
   }
 
+  // Seconds left of the session saved at `session.at`, or null when a new one is due.
+  // Time with the app closed is not counted as play, and a long enough rest starts afresh.
+  static savedScreenTimeLeft(session, nowMs) {
+    if (!session || typeof session.left !== 'number' || typeof session.at !== 'number') return null;
+    const away = nowMs - session.at;
+    if (away < 0 || away >= SCREEN_TIME_REST_MS) return null;
+    return Math.max(0, session.left);
+  }
+
+  saveScreenTimeSession(secondsLeft) {
+    this.savedSecondsLeft = secondsLeft;
+    if (!window.ToddlerPersistence) return;
+    window.ToddlerPersistence.set('screen_time_session', secondsLeft === null ? null : { left: secondsLeft, at: Date.now() });
+  }
+
   // GENTLE SCREEN TIME MANAGER
+  // options.secondsLeft carries on an earlier session instead of starting a full one
   setScreenTimeLimit(minutes, options) {
     const silent = !!(options && options.silent);
+    const resumed = options && options.secondsLeft > 0 ? options.secondsLeft : 0;
     if (this.timerInterval) {
       clearInterval(this.timerInterval);
       this.timerInterval = null;
@@ -753,11 +772,13 @@ class ToddlerApp {
     if (minutes <= 0) {
       this.timerDeadline = 0;
       this.timerStatusPill.classList.add('hidden');
+      this.saveScreenTimeSession(null);
       return;
     }
 
-    this.timerDeadline = Date.now() + minutes * 60000;
-    this.timerSecondsRemaining = minutes * 60;
+    this.timerSecondsRemaining = Math.min(resumed || minutes * 60, minutes * 60);
+    this.timerDeadline = Date.now() + this.timerSecondsRemaining * 1000;
+    this.saveScreenTimeSession(this.timerSecondsRemaining);
     this.timerStatusPill.classList.remove('hidden');
     this.updateTimerDisplay();
 
@@ -775,6 +796,11 @@ class ToddlerApp {
     if (!this.timerDeadline) return;
     this.timerSecondsRemaining = Math.max(0, Math.ceil((this.timerDeadline - Date.now()) / 1000));
     this.updateTimerDisplay();
+    // Kept on the device, so reloading the page is not a way around the limit
+    // (every 5 seconds; a background tab ticks more rarely, so this counts rather than divides)
+    if (this.timerSecondsRemaining === 0 || this.savedSecondsLeft - this.timerSecondsRemaining >= 5) {
+      this.saveScreenTimeSession(this.timerSecondsRemaining);
+    }
 
     if (this.timerSecondsRemaining <= 0) {
       clearInterval(this.timerInterval);
@@ -1033,22 +1059,68 @@ class ToddlerApp {
 
   // `intro` (optional) is the line spoken before the first game's guidance
   startGame(firstGameKey, intro) {
+    const targetGame = this.hasGame(firstGameKey) ? firstGameKey : this.getGameFromHash();
+    const secondsLeft = this.timerMinutes > 0 && window.ToddlerPersistence
+      ? ToddlerApp.savedScreenTimeLeft(window.ToddlerPersistence.get('screen_time_session', null), Date.now())
+      : null;
+
     window.toddlerAudio.ensureContext();
-    window.toddlerAudio.playCelebration();
     this.startOverlay.classList.add('hidden');
+
+    // Time was already up when the app was closed: still bedtime, until a grown-up says otherwise
+    if (secondsLeft === 0) {
+      this.currentGameKey = targetGame;
+      this.updateActiveGamePill();
+      this.triggerScreenTimeFinished();
+      return;
+    }
+    window.toddlerAudio.playCelebration();
 
     const welcome = intro || {
       hi: "जय श्री कृष्णा! बाल गोपाला के गुरुकुल में आपका स्वागत है! कोई भी बटन दबाएं!",
       en: "Jai Shri Krishna! Welcome to Bala Gopala's Gurukul! Press any key or tap to play!"
     };
 
-    const targetGame = this.hasGame(firstGameKey) ? firstGameKey : this.getGameFromHash();
     this.switchGame(targetGame, welcome);
 
     // A limit chosen in an earlier session keeps applying until a parent changes it
     if (this.timerMinutes > 0 && !this.timerInterval) {
-      this.setScreenTimeLimit(this.timerMinutes, { silent: true });
+      this.setScreenTimeLimit(this.timerMinutes, { silent: true, secondsLeft: secondsLeft });
     }
+  }
+
+  // Tab, arrows, Enter and Space belong to an open dialog, so a grown-up can use it from the
+  // keyboard. A held-down Enter or Space must not press one button after another.
+  isDialogKey(e) {
+    if (e.ctrlKey || e.altKey || e.metaKey || !this.isAnyModalOpen()) return false;
+    if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') return !e.repeat;
+    return ['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code);
+  }
+
+  // Every button acts on pointerdown. A keyboard, switch control or screen reader sends only
+  // a click, so turn that into the tap the buttons listen for. The pointerup matters: without
+  // it the child-lock handle would believe it is being held.
+  bindAssistiveClicks() {
+    let lastPointerDown = 0;
+    let lastPressed = null;
+    const buttonOf = (e) => (e.target && e.target.closest ? e.target.closest('button') : null);
+    window.addEventListener('pointerdown', (e) => {
+      lastPointerDown = Date.now();
+      lastPressed = buttonOf(e);
+    }, { capture: true, passive: true });
+    document.addEventListener('click', (e) => {
+      if (e.detail !== 0 || typeof PointerEvent !== 'function') return;
+      const btn = buttonOf(e);
+      if (!btn || btn.disabled) return;
+      // This button has just had a real tap, and the click is only its echo
+      if (btn === lastPressed && Date.now() - lastPointerDown < 700) return;
+      const box = btn.getBoundingClientRect();
+      ['pointerdown', 'pointerup'].forEach((type) => btn.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, cancelable: true, isPrimary: true,
+        clientX: box.left + box.width / 2, clientY: box.top + box.height / 2
+      })));
+      lastPressed = null; // our own tap must not hold back the next key press
+    });
   }
 
   // BABY MASH ANY-KEY LISTENER
@@ -1058,7 +1130,7 @@ class ToddlerApp {
       const isFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement) || this.isKioskFullscreen();
 
       // Prevent browser default behaviors that confuse toddlers
-      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Backspace', 'Enter'].includes(e.code)) {
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Backspace', 'Enter', 'NumpadEnter'].includes(e.code) && !this.isDialogKey(e)) {
         e.preventDefault();
       }
 
@@ -2302,7 +2374,7 @@ class ToddlerApp {
   // runs before every other listener; keys still reach the game afterwards.
   bindFullscreenGuard() {
     const cancel = (e) => {
-      if (this.isKioskFullscreen() && e.cancelable) e.preventDefault();
+      if (this.isKioskFullscreen() && e.cancelable && !this.isDialogKey(e)) e.preventDefault();
     };
     // keyup matters too: releasing Alt alone opens the browser menu, F10 the menu bar
     ['keydown', 'keypress', 'keyup'].forEach((type) => window.addEventListener(type, cancel, true));
