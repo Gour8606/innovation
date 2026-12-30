@@ -691,6 +691,15 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   assert(finishedSrc.includes('this.currentGame.stop()') && finishedSrc.includes('this.closeModal(this.storyModal)'), 'The game and an open story stop when screen time ends');
   const nudgeSrc = appCode.slice(appCode.indexOf('  showGuidanceNudge() {'), appCode.indexOf('  initGameGuidance() {'));
   assert(nudgeSrc.includes('if (this.isAnyModalOpen()) return;'), 'The guiding nudge never chimes while a dialog is open');
+  // Release 5.25: a tune ends with its game, and no game needs scrolling on a sideways phone
+  assert((audioCode.match(/this\._playFluteNotes\(notes\);/g) || []).length === 2 && (appCode.match(/toddlerAudio\.stopFlutePhrase\(\)/g) || []).length === 2, 'The flute phrase and the lullaby can be stopped, and are when the game changes or bedtime begins');
+  assert(fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8').includes('RELEASE 5.25'), 'The remaining games have a sideways-phone layout');
+  const matki525 = new G.MatkiTowerGame({});
+  matki525.level = 2;
+  matki525.initTowerState();
+  const potWidths = matki525.levelPots.map((p) => p.widthPx);
+  assert(potWidths.length === 5 && potWidths.every((w, i) => i === 0 || w <= potWidths[i - 1] - 14) && matki525.fullTowerHeight() > 400, 'Matki Tower: every pot is clearly smaller than the one below it');
+  assert(/\.stacked-pot-item \.toddler-svg, \.matki-btn-svg \.toddler-svg \{ width: 100%/.test(fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8')), 'Matki Tower: pots are drawn at their own size, not one fixed size');
   // Release 5.24: reloading is not a way around the limit, and dialogs work from the keyboard
   const timeLeft = require('./app.js').ToddlerApp.savedScreenTimeLeft;
   const savedAt = 1000000000;

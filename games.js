@@ -3937,17 +3937,20 @@ class AksharaGame {
       b.classList.toggle('active', bIdx === idx);
     });
 
-    // Centre the active key in its strip (sideways only: scrolling the key into view also moved the whole page on short screens)
+    // Centre the active key in its strip, or in the grid it becomes on a sideways phone
+    // (only the strip itself is scrolled: scrolling the key into view also moved the whole page on short screens)
     const activeBtn = this.container.querySelector(`.akshara-key-btn[data-idx="${idx}"]`);
     const keyStrip = activeBtn ? activeBtn.parentElement : null;
     if (keyStrip && typeof keyStrip.scrollTo === 'function') {
       const stripBox = keyStrip.getBoundingClientRect();
       const keyBox = activeBtn.getBoundingClientRect();
       const target = keyStrip.scrollLeft + (keyBox.left - stripBox.left) - (stripBox.width - keyBox.width) / 2;
+      const targetTop = keyStrip.scrollTop + (keyBox.top - stripBox.top) - (stripBox.height - keyBox.height) / 2;
       try {
-        keyStrip.scrollTo({ left: target, behavior: 'smooth' });
+        keyStrip.scrollTo({ left: target, top: targetTop, behavior: 'smooth' });
       } catch (e) {
         keyStrip.scrollLeft = target;
+        keyStrip.scrollTop = targetTop;
       }
     }
 
@@ -5073,7 +5076,24 @@ class MatkiTowerGame {
         </section>
       </div>
     `;
+    this.fitTower();
     this.bindMatkiEvents();
+  }
+
+  // Height of this level's finished tower: the pots (each overlaps the one below by 14px),
+  // Kanha on top and the pedestal
+  fullTowerHeight() {
+    return this.levelPots.reduce((sum, p) => sum + p.widthPx - 14, 0) + 14 + 72 + 40;
+  }
+
+  // Scaled for the finished tower from the first pot on, so that it never changes size while
+  // growing and Kanha's place at the top, under the banner, is always on the screen
+  fitTower() {
+    const stage = this.container.querySelector('.matki-tower-stage');
+    const column = this.container.querySelector('#tower-stack-column');
+    if (!stage || !column || !stage.clientHeight) return;
+    const scale = Math.min(1, (stage.clientHeight - 56) / this.fullTowerHeight());
+    column.style.transform = `scale(${scale.toFixed(3)})`;
   }
 
   bindMatkiEvents() {

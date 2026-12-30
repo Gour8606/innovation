@@ -8349,3 +8349,127 @@ p {
   .kolam-grid-board { grid-template-columns: repeat(5, 44px); gap: 4px; padding: 6px; }
   .kolam-cell { width: 44px; height: 44px; }
 }
+
+/* ==========================================================================
+   RELEASE 5.25 — THE REMAINING GAMES ON A PHONE HELD SIDEWAYS
+   Everything a child needs is on one screen, down to 640x360. The long titles go:
+   the top bar names the game and the guidance is spoken.
+   ========================================================================== */
+@media (max-height: 520px) and (min-width: 560px) {
+  .aarti-header h2, .akshara-header, .game-shringar .shringar-header { display: none; }
+
+  /* Sandhya Aarti: songs and flowers on the left, the altar on the right */
+  .game-aarti.vedic-theme {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 8px 12px;
+    padding: 4px 12px;
+    min-height: 100%;
+  }
+  .game-aarti .aarti-header { grid-column: 1; grid-row: 1; width: 100%; padding: 0; gap: 8px; }
+  .game-aarti .aarti-sing-btn { font-size: 0.85rem; padding: 6px 12px; }
+  .game-aarti .aarti-chant-bar { gap: 4px; }
+  .game-aarti .aarti-lyric-pill { font-size: 0.74rem; line-height: 1.2; padding: 3px 12px; }
+  .game-aarti .aarti-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; padding: 0; overflow: visible; }
+  .game-aarti .aarti-pick-btn { min-width: 0; padding: 4px; gap: 4px; font-size: 0.74rem; justify-content: center; }
+  .game-aarti .aarti-flower-taps { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; padding: 0; margin: 0; }
+  .game-aarti .aarti-sprinkle-btn { min-width: 0; min-height: 44px; padding: 4px 6px; font-size: 0.78rem; }
+  .game-aarti .aarti-stage-area { grid-column: 2; grid-row: 1 / span 2; width: 100%; }
+  .game-aarti .aarti-plate-wrapper { margin-top: 0; }
+  .game-aarti .aarti-guide-circle { font-size: 0.74rem; padding: 3px 10px; }
+  .game-aarti .altar-agarbatti-wrap { right: 7%; bottom: 74px; }
+
+  /* Divya Akshara: the big letter on the left, sounds and letters on the right */
+  .game-akshara.vedic-theme {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+  }
+  .game-akshara .akshara-mode-bar { grid-column: 1 / -1; padding-block: 3px; }
+  .game-akshara .akshara-nature-bar { grid-column: 2; grid-row: 2; min-width: 0; padding: 4px 10px; }
+  .game-akshara .nature-bar-label { display: none; }
+  .game-akshara .akshara-showcase { grid-column: 1; grid-row: 2 / span 2; min-height: 0; min-width: 0; padding: 6px 10px; }
+  .game-akshara .giant-letter-card { width: 100%; max-height: 100%; min-height: 0; padding: 8px; }
+  .game-akshara .nature-orb-btn { padding: 4px 8px; font-size: 0.74rem; }
+  .game-akshara .akshara-keypad-tray { grid-column: 2; grid-row: 3; min-height: 0; min-width: 0; padding: 4px 10px; display: flex; }
+  .game-akshara .akshara-keys-scroll { flex: 1; flex-wrap: wrap; align-content: flex-start; justify-content: center; overflow-x: hidden; overflow-y: auto; padding: 6px 4px; }
+
+  /* its quiz: the question on the left, the four cards on the right */
+  .game-akshara .akshara-quiz-stage { grid-column: 1 / -1; grid-row: 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 14px; width: 100%; height: 100%; min-height: 0; padding: 6px 14px; }
+  .game-akshara .akshara-quiz-prompt-card { width: auto; margin: 0; }
+  .game-akshara .akshara-quiz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin: 0; }
+  .game-akshara .akshara-quiz-card { width: auto; height: 116px; min-width: 0; min-height: 0; padding: 4px; }
+  .game-akshara .quiz-card-char { font-size: 2.1rem; line-height: 1.15; }
+  .game-akshara .quiz-card-icon { font-size: 1.6rem; line-height: 1.15; }
+
+  /* Kanha Shringar: ornaments in two columns */
+  .game-shringar.vedic-theme { align-content: center; }
+  .game-shringar .shringar-stage { height: auto; min-height: 0; align-self: center; }
+  .game-shringar .shringar-tray { padding: 10px; margin-right: 10px; }
+  .game-shringar .tray-items-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .game-shringar .shringar-item-btn { min-width: 0; padding: 6px; font-size: 0.8rem; justify-content: center; }
+
+  /* Bansuri & Jal Tarang: one row of choices, low drums, then the instrument */
+  .game-xylophone.vedic-theme { padding: 6px 12px; gap: 6px; }
+  .game-xylophone .xylo-top-bar { flex-wrap: nowrap; gap: 6px; }
+  .game-xylophone .instrument-switch { flex-wrap: nowrap; gap: 6px; }
+  .game-xylophone .xylo-top-bar button { font-size: 0.74rem; padding: 4px 8px; min-height: 44px; }
+  .game-xylophone .drums-container { gap: 10px; margin: 0; max-width: none; }
+  .game-xylophone .drum-pad { flex-direction: row; gap: 6px; height: 50px; max-width: none; border-radius: 18px; }
+  .game-xylophone .drum-face { font-size: 1.5rem; }
+  .game-xylophone .instrument-stage { flex: 1 1 0; height: auto; min-height: 150px; }
+  .game-xylophone .instrument-stage { align-items: stretch; }
+  .game-xylophone .xylophone-board, .game-xylophone .jaltarang-board { height: auto; padding-block: 8px; }
+  .game-xylophone .xylo-bar { max-width: none; padding: 6px 2px; }
+  .game-xylophone .xylo-bar-label { text-align: center; }
+  .game-xylophone .note-letter { font-size: 1.25rem; }
+  .game-xylophone .note-solfege { font-size: 1.1rem; margin-top: 0; }
+  .game-xylophone .note-animal-badge { font-size: 1.6rem; margin-top: 0; }
+
+  /* Chhaya Khel: the three friends side by side */
+  .chhaya-choices { flex-wrap: nowrap; width: 100%; }
+  .chhaya-choice-btn { flex: 1 1 0; min-width: 0; padding: 10px 4px; }
+
+  /* Matki Tower: all the pots in one row, a little smaller */
+  .matki-tower-stage { min-height: 0; align-self: stretch; justify-content: flex-end; }
+  .tower-success-banner { font-size: 0.72rem; padding: 4px 8px; gap: 4px; border-width: 2px; max-width: 100%; box-sizing: border-box; line-height: 1.15; text-align: center; }
+  .matki-selection-tray-zone { padding: 10px; }
+  .game-matki-tower > .matki-tower-stage { flex: 0.62 1 0; }
+  .matki-loose-tray { flex-wrap: nowrap; gap: 6px; padding: 6px; min-height: 0; }
+  /* one scale for every pot: telling the sizes apart is the game */
+  .matki-choice-btn { flex: 0 0 auto; zoom: 0.76; }
+
+  /* Prakriti Seva: a narrow garden, low baskets and two rows of flowers */
+  .game-prakriti.game-stage-wrapper { gap: 10px; padding: 6px 10px; }
+  .game-prakriti .prakriti-sanctuary-zone { flex: 0 0 226px; gap: 8px; padding: 0; }
+  .game-prakriti .tulsi-display-card { width: 112px; min-width: 0; padding: 8px; }
+  .game-prakriti .tulsi-svg-wrap { width: 84px; height: 84px; }
+  .game-prakriti .tulsi-aura-ring { width: 100px; height: 100px; }
+  .game-prakriti .tulsi-title-badge { padding: 4px 6px; font-size: 0.72rem; }
+  .game-prakriti .prakriti-tool-btn { width: 106px; min-width: 0; padding: 6px 4px; gap: 4px; font-size: 0.72rem; }
+  .game-prakriti .prakriti-tools-tray { width: auto; min-width: 0; }
+  .game-prakriti .prakriti-sorting-zone { padding: 8px 10px; gap: 6px; }
+  .game-prakriti .color-baskets-grid { gap: 6px; }
+  .game-prakriti .color-basket-slot { padding: 4px; }
+  .game-prakriti .basket-subtitle { display: none; }
+  .game-prakriti .basket-color-title { font-size: 0.72rem; text-align: center; line-height: 1.15; }
+  .game-prakriti .loose-flowers-meadow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 4px; }
+  .game-prakriti .loose-flower-card { flex-direction: column; justify-content: center; gap: 0; min-width: 0; padding: 2px; border-radius: 14px; }
+  .game-prakriti .flower-label { font-size: 0.66rem; line-height: 1.1; text-align: center; }
+
+  /* Dhyana: the five feelings in one row */
+  .breathing-lotus-wrap { position: relative; }
+  .bhramari-bee-flight { position: absolute; top: -6px; right: 0; z-index: 2; margin: 0; zoom: 0.6; }
+  .navarasa-cards-tray { flex-wrap: nowrap; gap: 6px; }
+  .navarasa-card-btn { flex: 1 1 0; min-width: 0; padding: 6px 4px; gap: 4px; font-size: 0.78rem; justify-content: center; }
+}
+
+/* Matki Tower, every screen: each pot is drawn at its own size (one fixed picture size made the
+   two largest look the same), and the tower stands on the stage floor, scaled by fitTower() */
+.stacked-pot-item .toddler-svg, .matki-btn-svg .toddler-svg { width: 100%; height: auto; }
+.tower-column { position: absolute; left: 0; bottom: 0; transform-origin: 50% 100%; }
+.tower-kanha-top .toddler-svg { width: 100%; height: 100%; }

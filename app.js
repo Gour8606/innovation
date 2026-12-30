@@ -833,6 +833,7 @@ class ToddlerApp {
     this.closeModal(this.rewardsModal);
 
     // The day's music ends here: a chant or birdsong must not play on over the lullaby
+    window.toddlerAudio.stopFlutePhrase();
     window.toddlerAudio.stopAarti();
     window.toddlerAudio.stopNatureAmbience();
     if (this.ambienceBtn) this.ambienceBtn.classList.remove('active');
@@ -1297,6 +1298,8 @@ class ToddlerApp {
     // Petals from the last game's celebration must not keep falling over this one
     if (typeof CelebrationPetalShower !== 'undefined') CelebrationPetalShower.cancelAll();
 
+    // So does a flute tune, or the bedtime lullaby after "Play More"
+    if (window.toddlerAudio) window.toddlerAudio.stopFlutePhrase();
     // A recorded guide belongs to the game being left
     if (window.toddlerAudio && window.toddlerAudio.stopVoiceClip) window.toddlerAudio.stopVoiceClip();
 

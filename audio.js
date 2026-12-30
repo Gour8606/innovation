@@ -1115,6 +1115,27 @@ class ToddlerAudio {
     });
   }
 
+  // Plays notes one after another. The ones still to come are kept, so that leaving the
+  // game (or bedtime) can end the tune: see stopFlutePhrase()
+  _playFluteNotes(notes) {
+    if (!this._fluteTimers) this._fluteTimers = new Set();
+    let offset = 0;
+    notes.forEach((n) => {
+      const timer = setTimeout(() => {
+        this._fluteTimers.delete(timer);
+        if (!this.isMuted) this.playBansuri(n.f);
+      }, offset * 1000);
+      this._fluteTimers.add(timer);
+      offset += n.d;
+    });
+  }
+
+  stopFlutePhrase() {
+    if (!this._fluteTimers) return;
+    this._fluteTimers.forEach((timer) => clearTimeout(timer));
+    this._fluteTimers.clear();
+  }
+
   // 8f. Divine Flute Phrase (For Kanha Shringar Celebration)
   playDivineFlutePhrase() {
     if (this.isMuted || !this.ctx) return;
@@ -1127,13 +1148,7 @@ class ToddlerAudio {
       { f: 523.25, d: 0.22 }, // Sȧ
       { f: 587.33, d: 0.45 }  // Rė
     ];
-    let offset = 0;
-    notes.forEach((n) => {
-      setTimeout(() => {
-        if (!this.isMuted) this.playBansuri(n.f);
-      }, offset * 1000);
-      offset += n.d;
-    });
+    this._playFluteNotes(notes);
   }
 
   // 8g. Adorable Baby Giggle (When Kanha is fed butter or tickled)
@@ -2199,6 +2214,7 @@ class ToddlerAudio {
 
   // Emergency Panic Stop (All continuous drones, oscillators & speech)
   stopAllSounds() {
+    this.stopFlutePhrase();
     this.stopVoiceClip();
     this.stopAarti();
     this.stopNatureAmbience();
@@ -2506,13 +2522,7 @@ class ToddlerAudio {
       { f: 329.63, d: 0.6 }, // Ga
       { f: 392.00, d: 1.4 }  // Pa
     ];
-    let offset = 0;
-    notes.forEach((n) => {
-      setTimeout(() => {
-        if (!this.isMuted) this.playBansuri(n.f);
-      }, offset * 1000);
-      offset += n.d;
-    });
+    this._playFluteNotes(notes);
   }
 
   setLanguage(lang) {
