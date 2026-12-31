@@ -831,6 +831,9 @@ class ToddlerApp {
     // An open story or sticker album would cover the bedtime screen and let play go on
     this.closeModal(this.storyModal);
     this.closeModal(this.rewardsModal);
+    // A limit picked now would run down behind the bedtime screen: "Play More" is the way on
+    this.closeModal(this.parentGateModal);
+    this.closeModal(this.timerModal);
 
     // The day's music ends here: a chant or birdsong must not play on over the lullaby
     window.toddlerAudio.stopFlutePhrase();

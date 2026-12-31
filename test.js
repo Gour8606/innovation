@@ -709,6 +709,30 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   const potWidths = matki525.levelPots.map((p) => p.widthPx);
   assert(potWidths.length === 5 && potWidths.every((w, i) => i === 0 || w <= potWidths[i - 1] - 14) && matki525.fullTowerHeight() > 400, 'Matki Tower: every pot is clearly smaller than the one below it');
   assert(/\.stacked-pot-item \.toddler-svg, \.matki-btn-svg \.toddler-svg \{ width: 100%/.test(fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8')), 'Matki Tower: pots are drawn at their own size, not one fixed size');
+  // Release 5.28: silent behind another app or a dark screen, except for the bedtime drone
+  const quietSrc = audioCode.slice(audioCode.indexOf('  setBackgroundSilence(hidden) {'), audioCode.indexOf('  vibrate(pattern'));
+  const quietHost = () => new Function('window', `return new (class QuietHost {\n${quietSrc}\n})();`)({ speechSynthesis: { cancel() {} } });
+  const awake = quietHost();
+  const gains = [];
+  awake.speechEnabled = true;
+  awake.ctx = { currentTime: 0 };
+  awake.masterGain = { gain: { linearRampToValueAtTime: (v) => gains.push(v) } };
+  awake.setBackgroundSilence(true);
+  const spokeHidden = awake.canSpeak();
+  awake.setBackgroundSilence(false);
+  assert(gains.join() === '0,0.9' && !spokeHidden && awake.canSpeak(), 'Sound and speech stop while the app is in the background, and return with it');
+  awake.setBackgroundSilence(true);
+  awake.setMasterVolume(0);
+  awake.setBackgroundSilence(false);
+  assert(gains[gains.length - 1] === 0, 'Coming back does not turn the sound on in the middle of a voice recording');
+  awake.setMasterVolume(0.9);
+  gains.length = 0;
+  awake.isTanpuraPlaying = true;
+  awake.setBackgroundSilence(true);
+  assert(gains.length === 0 && awake.canSpeak(), 'The bedtime drone plays on with the screen off');
+  assert(finishedSrc.includes('this.closeModal(this.timerModal)') && finishedSrc.includes('this.closeModal(this.parentGateModal)'), 'No new limit can be started behind the bedtime screen');
+  const kolam528 = new G.KolamSymmetryGame({});
+  assert(kolam528.cellLabel(0, 1) !== kolam528.cellLabel(1, 0) && kolam528.cellLabel(2, 2).includes('🕉️'), 'Kolam: a screen reader names each dot and what is on it');
   // Release 5.24: reloading is not a way around the limit, and dialogs work from the keyboard
   const timeLeft = require('./app.js').ToddlerApp.savedScreenTimeLeft;
   const savedAt = 1000000000;
@@ -773,7 +797,8 @@ console.log('\n🎲 7f. Verifying Round Generation & Rewards...');
   assert(/this\.diwaliLit\[lightIdx\] = true/.test(gamesCode), 'Diwali: the lamp that is tapped is the one that lights');
 
   // Bug-fix regressions: speech hand-over, child lock, opening lines, offline sounds
-  const speechSrc = audioCode.slice(audioCode.indexOf('  _cutSpeech() {'), audioCode.indexOf('  // Speak Alphabet Letter'));
+  const speechSrc = audioCode.slice(audioCode.indexOf('  _cutSpeech() {'), audioCode.indexOf('  // Speak Alphabet Letter'))
+    + audioCode.slice(audioCode.indexOf('  canSpeak() {'), audioCode.indexOf('  setMasterVolume(val) {'));
   const speechHost = new Function('window', 'SpeechSynthesisUtterance', `return new (class SpeechHost {\n${speechSrc}\n})();`)(
     { speechSynthesis: { cancel() {}, resume() {}, speak() {}, getVoices() { return []; } } }, function() {});
   Object.assign(speechHost, { speechEnabled: true, currentLanguage: 'en', cachedVoices: [], isVoiceClipPlaying() { return false; } });

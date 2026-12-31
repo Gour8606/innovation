@@ -20,6 +20,7 @@ A culturally authentic, infant-safe, zero-dependency progressive web application
 
 ### ⏱️ Parent Peace-of-Mind
 - **Gentle Screen-Time Timer**: Set 10, 15, 20, or 30-minute play sessions. The chosen limit is remembered and applies to every later session until a parent changes it. Reloading or reopening the app within an hour carries on the same session, so it is not a way around the limit; after an hour's rest a new one begins. When time elapses, the game gently transitions to **Bedtime Shanti Mode** with a soothing Tanpura drone and Vedic lullaby.
+- **Quiet in the Background**: switching to another app or turning the screen off silences the games. Only the Shanti Mode drone plays on, so it can lull a child to sleep with the screen dark.
 - **Bedtime Shanti Mode (🌙)**: Lowers visual brightness to twilight, initiates a continuous 432 Hz Sa-Pa Tanpura drone, and speaks gentle bedtime blessings to help toddlers wind down for sleep.
 - **Bilingual Audio & Speech**: Instant switching between Hindi (हिन्दी) and Indian English (English) with vocal pronunciation for letters, swaras, and mantras.
 

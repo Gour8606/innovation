@@ -74,15 +74,10 @@ class ToddlerAudio {
   }
 
   bindLifecycleListeners() {
-    // Automatically manage AudioContext on tab switch / device sleep
+    // Another app or tab in front, or the screen switched off: the game falls silent.
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        if (this.ctx && this.ctx.state === 'running') {
-          // Keep tanpura running if shanti mode, otherwise pause to save battery
-        }
-      } else {
-        this.ensureContext();
-      }
+      this.setBackgroundSilence(document.hidden);
+      if (!document.hidden) this.ensureContext();
     });
 
     // Auto resume context on any first interaction
@@ -107,9 +102,28 @@ class ToddlerAudio {
     }
   }
 
+  // The Shanti drone is the exception: it is meant to play on beside a sleeping child with
+  // the screen off. The sound is turned down rather than the context suspended, because the
+  // aarti's beats would pile up on a stopped clock and all sound at once on return.
+  setBackgroundSilence(hidden) {
+    const silent = !!hidden && !this.isTanpuraPlaying;
+    if (silent === !!this.isBackgroundSilent) return;
+    this.isBackgroundSilent = silent;
+    this.setMasterVolume(this.masterVolume === undefined ? 0.9 : this.masterVolume);
+    // Ends the line being spoken the normal way, so a game waiting for it still carries on
+    if (silent && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  canSpeak() {
+    return !this.isMuted && this.speechEnabled && !this.isBackgroundSilent && 'speechSynthesis' in window;
+  }
+
   setMasterVolume(val) {
+    this.masterVolume = Math.max(0, Math.min(1, val));
     if (!this.masterGain || !this.ctx) return;
-    const clamped = Math.max(0, Math.min(1, val));
+    const clamped = this.isBackgroundSilent ? 0 : this.masterVolume;
     this.masterGain.gain.linearRampToValueAtTime(clamped, this.ctx.currentTime + 0.05);
   }
 
@@ -2378,7 +2392,7 @@ class ToddlerAudio {
     this._cutSpeech();
     var seq = this._speechSeq;
 
-    if (this.isMuted || !this.speechEnabled || !('speechSynthesis' in window)) {
+    if (!this.canSpeak()) {
       if (typeof onComplete === 'function') onComplete();
       return;
     }
@@ -2410,6 +2424,7 @@ class ToddlerAudio {
 
       setTimeout(function() {
         if (seq !== self._speechSeq) return;
+        if (!self.canSpeak()) { complete(); return; }
         try {
           var utterance = new SpeechSynthesisUtterance(textToSpeak);
           utterance.lang = speechLang === 'hi' ? 'hi-IN' : 'en-IN';
@@ -2456,7 +2471,7 @@ class ToddlerAudio {
   // 3. Association phrase ("Ka se Kanha!")
   // Then optional follow-up natural sound via onComplete callback
   speakLetter(letter, wordPhrase, onComplete, phonics) {
-    if (this.isMuted || !this.speechEnabled || !('speechSynthesis' in window)) {
+    if (!this.canSpeak()) {
       if (typeof onComplete === 'function') onComplete();
       return;
     }
@@ -2479,7 +2494,7 @@ class ToddlerAudio {
 
   // Speak Sacred Number & Phonics Counting clearly without parenthetical clutter
   speakNumber(num, details, onComplete) {
-    if (this.isMuted || !this.speechEnabled || !('speechSynthesis' in window)) {
+    if (!this.canSpeak()) {
       if (typeof onComplete === 'function') onComplete();
       return;
     }

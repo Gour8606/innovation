@@ -7053,7 +7053,7 @@ class KolamSymmetryGame {
         </div>
         <div class="kolam-grid-board">
           ${this.grid.map((row, r) => row.map((val, c) => `
-            <button class="kolam-cell ${val ? 'has-petal' : ''} ${r === 2 && c === 2 ? 'is-center' : ''}" data-r="${r}" data-c="${c}">
+            <button class="kolam-cell ${val ? 'has-petal' : ''} ${r === 2 && c === 2 ? 'is-center' : ''}" data-r="${r}" data-c="${c}" aria-label="${this.cellLabel(r, c)}">
               ${val || '•'}
             </button>
           `).join('')).join('')}
@@ -7063,11 +7063,19 @@ class KolamSymmetryGame {
     this.bindEvents();
   }
 
+  // What a screen reader says for a dot: its place, and the petal on it
+  cellLabel(r, c) {
+    const val = this.grid[r][c];
+    const place = GamePlayKit.lang() === 'hi' ? `पंक्ति ${r + 1}, बिन्दु ${c + 1}` : `Row ${r + 1}, dot ${c + 1}`;
+    return val ? `${place}: ${val}` : place;
+  }
+
   // Updates only the cells that changed, so the mirrored petals can pop in one after another
   paintCell(r, c, delayMs) {
     const cell = this.container.querySelector(`.kolam-cell[data-r="${r}"][data-c="${c}"]`);
     if (!cell) return;
     cell.textContent = this.grid[r][c] || '•';
+    cell.setAttribute('aria-label', this.cellLabel(r, c));
     cell.classList.toggle('has-petal', !!this.grid[r][c]);
     cell.classList.remove('kolam-pop');
     this.timers.later(() => cell.classList.add('kolam-pop'), delayMs);
